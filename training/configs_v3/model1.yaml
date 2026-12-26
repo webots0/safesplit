@@ -1,0 +1,38 @@
+# v3 数据集（2000 条 · 10 个机械臂初始状态分区）模型 1 训练配置
+# 模型结构与旧配置一致，仅切换数据目录和输出目录，不覆盖 training/outputs*/ 旧结果
+seed: 42
+data:
+  data_dir: dataset_v3
+  num_workers: 1
+  batch_size: 32
+  grad_accum: 1
+  augment: true
+  frame_stride: 2   # 相邻决策帧窗口重叠 11/12；每 2 步取 1 帧训练，验证仍用全部帧
+model1:
+  d_model: 256
+  d_hist: 128
+  dropout: 0.1
+  hist_dropout: 0.15
+  enc_channels: [16, 32, 64, 128]
+  n_heads: 4
+  temporal_layers: 2
+  fusion_hidden: 512
+  decoder_layers: 2
+train:
+  epochs: 4
+  freeze_backbone_epochs: 0
+  lr: 0.0004
+  lr_backbone: 0.0004
+  weight_decay: 0.02
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  early_stop_patience: 2
+  amp: true
+  val_every: 1
+  output_dir: training/outputs_v3/model1
+loss:
+  safety: 1.0
+  threshold: 0.5
+  gate_aux: 0.3
+  bbox: 1.0
+  done: 0.5

@@ -1,0 +1,43 @@
+# v8-ft500 模型 2 Stage B（500 条子集：train 400 / val 50 / test 50 = 80%/10%/10%；60 epochs）
+# 使用新模型 1（training_v8_ft500/outputs/model1/best.pt）的预测缓存按子集过滤读取；
+# 从既有 Stage A（真值输入训练，与模型 1 无关）初始化，输出到 training_v8_ft500/outputs/model2_stageb。
+seed: 42
+data:
+  data_dir: dataset_v8
+  subset_file: training_v8_ft500/subset_500.json
+  batch_size: 128
+  augment: true
+  l_max: 160
+  mix_prob: 0.5
+  noise_state: 0.02
+  noise_safety: 0.02
+  noise_bbox: 0.01
+model2:
+  d_model: 128
+  n_heads: 4
+  dropout: 0.1
+  state_layers: 2
+  safety_layers: 1
+  fusion_layers: 2
+  decoder_layers: 2
+  ffn: 512
+train:
+  epochs: 60
+  lr: 0.0002
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  early_stop_patience: 80
+  amp: true
+  output_dir: training_v8_ft500/outputs/model2_stageb
+  model1_ckpt: training_v8_ft500/outputs/model1/best.pt
+  model2_ckpt: training_v8/outputs/model2/stageA_best.pt
+  pred_cache_dir: training_v8_ft500/outputs/model1_preds_1000
+loss:
+  dq: 1.0
+  mode: 1.0
+  gap: 0.8
+  force: 0.5
+  label_smoothing: 0.02
+  force_scale: 4.0
+  force_weight_nonforce: 0.2

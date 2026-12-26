@@ -1,0 +1,10 @@
+data_dir: dataset_v2
+num_frames: 12
+image_size: 128
+l_max: 96
+horizon: 12
+state_dim: 43
+action_dim: 9
+safety_dim: 5
+num_instructions: 10
+gate_threshold: 0.95

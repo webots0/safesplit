@@ -1,0 +1,55 @@
+# v8_vla_dagger：统一 VLA + 合成扰动状态/反事实抓取放置增强（不改变输入输出；无安全矩阵）
+seed: 43
+data:
+  data_dir: dataset_v8
+  labels_dir: dataset_v9_phase
+  subset_file: training_v8_ft500/subset_500.json
+  feature_cache_dir: training_v8_vla/outputs/vla_feats_500
+  batch_size: 256
+  l_max: 160
+  image_size: 128
+  max_step_above: 0.06
+  max_step_descend: 0.035
+  max_step_transport: 0.04
+  gain_grasp: 0.75
+  synth_grasp: 2
+  synth_transport: 2
+model1:
+  two_box: true
+  use_spatial_pos: true
+  num_views: 1
+  l_max: 160
+  d_model: 256
+  d_hist: 128
+  dropout: 0.1
+  hist_dropout: 0.15
+  enc_channels: [16, 32, 64, 128]
+  n_heads: 4
+  temporal_layers: 2
+  fusion_hidden: 512
+  decoder_layers: 2
+vla:
+  horizon: 2
+  state_layers: 2
+  action_layers: 2
+  dropout: 0.1
+  use_phase_guard: true
+train:
+  epochs: 4
+  lr: 0.00015
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  amp: true
+  output_dir: training_v8_vla_dagger/outputs/model_vla_dagger_ft
+  model1_ckpt: training_v8_2box/outputs/model1_2box/best.pt
+  init_from: training_v8_vla_dagger/outputs/model_vla_dagger/best_pred.pt
+  train_action_only: true
+loss:
+  dq: 1.0
+  mode: 1.0
+  gap: 0.8
+  force: 0.5
+  label_smoothing: 0.02
+  force_scale: 4.0
+  force_weight_nonforce: 0.2

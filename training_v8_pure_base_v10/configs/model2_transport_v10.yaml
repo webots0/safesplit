@@ -1,0 +1,43 @@
+# v8_pure 模型 2：冻结 v8_2box 基础策略 + TRANSPORT 学习分支（原始输入 state+safety+bbox[8]，无 goal/坐标）
+# 外部输入输出与原始模型 2 完全一致，服务端不计算坐标/IK
+seed: 42
+data:
+  data_dir: dataset_v10_obstacle_pose
+  labels_dir: dataset_v10_phase
+  subset_file: dataset_v10_obstacle_pose/metadata/splits.json
+  batch_size: 256
+  mix_prob: 0.5
+  noise_bbox: 0.005
+  aug_prob: 0.5
+  max_step: 0.04
+  synth_per_sample: 5
+model2:
+  horizon: 2
+  bbox_dim: 8
+  d_model: 128
+  n_heads: 4
+  dropout: 0.1
+  state_layers: 2
+  safety_layers: 1
+  fusion_layers: 2
+  decoder_layers: 2
+  ffn: 512
+  transport_hidden: 256
+  use_branch: true
+train:
+  epochs: 100
+  lr: 0.001
+  weight_decay: 0.0001
+  warmup_ratio: 0.05
+  output_dir: training_v8_pure_base_v10/outputs/model2_transport_v10
+  base_ckpt: training_v8_pure_base_v10/outputs/model2_base_v10/best_pred.pt
+  pred_cache_dir: training_v8_pure_base_v10/outputs/model1_preds_v10
+  init_from: training_v8_pure_base_full1000/outputs/model2_pure_rest500/best_pred.pt
+loss:
+  dq: 1.0
+  mode: 1.0
+  gap: 0.8
+  force: 0.5
+  label_smoothing: 0.02
+  force_scale: 4.0
+  force_weight_nonforce: 0.2

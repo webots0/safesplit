@@ -1,0 +1,20 @@
+{
+  "name": "safesplit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SafeSplit: safety-gated modular embodied policy and browser robot manipulation testbench",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "serve": "python server/infer_server.py --port 7860",
+    "test:v10:smoke": "node test/model_test_v10_broad_pose.js",
+    "test:obstacle": "node test/model_test_obstacle_block_full1000.js",
+    "test:random20": "node test/model_test_random_init_20_compare.js",
+    "test:random50": "node test/model_test_random_init_50_compare.js"
+  },
+  "dependencies": {
+    "playwright": "^1.61.1"
+  }
+}

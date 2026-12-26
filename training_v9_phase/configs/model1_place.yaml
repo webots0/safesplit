@@ -1,0 +1,60 @@
+# v9 Phase Model1B（搬运放置阶段）迁移训练配置
+# - 数据：dataset_v9_phase 标签 + training_v8_ft500/subset_500.json（400 train / 50 val / 50 test = 80%）
+# - 初始化：training_v8_ft500/outputs/model1/best.pt（仅重新初始化 bbox_head 最后一层，bbox 分支使用更高 lr 适配放置区框）
+# - 输出：training_v9_phase/outputs/model1_place
+phase: place
+seed: 42
+data:
+  data_dir: dataset_v8
+  phase_dir: dataset_v9_phase
+  subset_file: training_v8_ft500/subset_500.json
+  num_workers: 0
+  batch_size: 16
+  grad_accum: 1
+  augment: true
+  frame_stride: 1
+  image_size: 128
+  l_max: 160
+model1:
+  use_spatial_pos: true
+  num_views: 1
+  l_max: 160
+  d_model: 256
+  d_hist: 128
+  dropout: 0.1
+  hist_dropout: 0.15
+  enc_channels: [16, 32, 64, 128]
+  n_heads: 4
+  temporal_layers: 2
+  fusion_hidden: 512
+  decoder_layers: 2
+train:
+  epochs: 15
+  lr: 0.0001
+  lr_backbone: 0.00005
+  lr_bbox: 0.0002
+  lr_done: 0.0001
+  weight_decay: 0.02
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  early_stop_patience: 4
+  init_from: training_v8_ft500/outputs/model1/best.pt
+  reset_prefixes: ["bbox_head.2."]
+  amp: true
+  output_dir: training_v9_phase/outputs/model1_place
+loss:
+  safety: 1.0
+  threshold: 0.4
+  gate: 0.15
+  bbox: 1.0
+  done: 0.5
+  tau_thr: 0.005
+  tau_gate: 0.005
+  gate_target: soft
+  bbox_beta: 0.05
+  bbox_vis_min: 0.2
+  bbox_vis_power: 1.0
+  done_label_smoothing: 0.0
+  decay_start_frac: 0.6
+  threshold_min_weight: 0.2
+  gate_min_weight: 0.03

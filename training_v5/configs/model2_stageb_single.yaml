@@ -1,0 +1,40 @@
+# v5 单视角模型 2 Stage B 微调（模型 1 单视角预测输入混合）
+seed: 42
+data:
+  data_dir: dataset_v5
+  batch_size: 128
+  augment: true
+  l_max: 160
+  mix_prob: 0.5
+  noise_state: 0.02
+  noise_safety: 0.02
+  noise_bbox: 0.01
+model2:
+  d_model: 128
+  n_heads: 4
+  dropout: 0.1
+  state_layers: 2
+  safety_layers: 1
+  fusion_layers: 2
+  decoder_layers: 2
+  ffn: 512
+train:
+  epochs: 14
+  lr: 0.0002
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  early_stop_patience: 5
+  amp: true
+  output_dir: training_v5/outputs/single/model2_stageb
+  model1_ckpt: training_v5/outputs/model1_single/best.pt
+  model2_ckpt: training_v5/outputs/model2/stageA_best.pt
+  pred_cache_dir: training_v5/outputs/single/model1_preds
+loss:
+  dq: 1.0
+  mode: 1.0
+  gap: 0.8
+  force: 0.5
+  label_smoothing: 0.02
+  force_scale: 4.0
+  force_weight_nonforce: 0.2

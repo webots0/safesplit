@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据集查看器 · Robo Grasp Dataset v8（1000 条训练数据集 · 128×128 · 高位中央固定高度相机随底座同步旋转）</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .ep-state { font-style: normal; font-family: var(--mono); font-size: 7.5px; padding: 1px 3px; border-radius: 3px; background: rgba(124, 58, 237, 0.15); color: #c4b5fd; }
+    .ep-filters select#epFilterState { border-color: rgba(124, 58, 237, 0.35); }
+    /* v8：1000 条，使用可滚动列表 + 顶部快速选择 */
+    #episodeList.episode-list { max-height: 460px; overflow-y: auto; }
+    #epQuickSel { background: #0c131c; color: #dce8f6; border: 1px solid rgba(79, 209, 255, 0.35); border-radius: 7px; padding: 4px 8px; font-family: var(--mono); font-size: 10px; max-width: 430px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><i></i></div>
+      <div>
+        <h1>ROBO GRASP DATASET VIEWER</h1>
+        <p id="subtitle">v8 训练数据集 · 1000 条完整 Episode · 128×128 @4Hz · 高位中央固定高度相机绕竖直轴随底座偏航同步旋转 · train 800 / val 100 / test 100（80%/10%/10%）</p>
+      </div>
+    </div>
+    <div class="topbar-badges">
+      <select id="epQuickSel" title="选择要查看的 Episode（共 1000 条）"></select>
+      <span class="badge cyan" id="episodeBadge">ep_000001 · val · move</span>
+      <a class="badge" href="v7.html" style="text-decoration:none">v7 视角验证</a>
+      <a class="badge" href="v3.html" style="text-decoration:none">v3 2000 条</a>
+      <span class="badge gate" id="gateBadge">GATE · 任一执行器列均值 &lt; 0.95 → 调用模型 2</span>
+      <span class="badge" id="formatBadge">128×128 · 4Hz · 3s = 12 steps</span>
+      <span class="badge ok" id="validBadge">VALIDATION</span>
+    </div>
+  </header>
+
+  <div class="page">
+    <!-- 顶部统计卡片 -->
+    <section class="stat-strip" id="statStrip"></section>
+
+    <div class="main-grid">
+      <!-- 左侧：数据集信息 -->
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-title">数据集概览 <span>DATASET</span></div>
+          <div id="datasetInfo" class="info-list"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">任务指令（10 条，各 50 条 Episode） <span>INSTRUCTIONS</span></div>
+          <div id="instructionList" class="instr-list"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">Episode 列表（<span id="epListCount">1000</span>） <span>EPISODES</span></div>
+          <div class="ep-filters">
+            <select id="epFilterTask" title="按任务类型筛选">
+              <option value="">全部任务</option>
+              <option value="move">move · 推动</option>
+              <option value="pick">pick · 抓取放置</option>
+            </select>
+            <select id="epFilterTarget" title="按目标物体筛选">
+              <option value="">全部目标物体</option>
+            </select>
+            <select id="epFilterSplit" title="按数据划分筛选">
+              <option value="">全部划分</option>
+              <option value="train">train · 训练</option>
+              <option value="val">val · 验证</option>
+              <option value="test">test · 测试</option>
+            </select>
+            <select id="epFilterState" title="按初始状态分区筛选">
+              <option value="">全部初始状态分区</option>
+            </select>
+          </div>
+          <div class="ep-hint">共 1000 条 = 10 条指令 × 10 个初始状态分区 S0–S9 × 10 条；train 800 / val 100 / test 100（80%/10%/10%）· 相机固定在桌面中央高处、高度固定；视角绕垂直桌面轴旋转，与机械臂底座偏航逐帧同步（相机 rotation.y = -q[0]）· 可按任务/目标/划分/S0–S9 筛选，选择后播放查看</div>
+          <div id="episodeList" class="episode-list"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">场景物体 <span>SCENE</span></div>
+          <div id="sceneInfo" class="scene-info"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title">图例 <span>LEGEND</span></div>
+          <div class="legend-list">
+            <div><span class="swatch pre"></span>pre-roll 初始静止补帧</div>
+            <div><span class="swatch task"></span>任务过程 / 决策帧</div>
+            <div><span class="swatch tail"></span>完成后 3s 尾段</div>
+            <div><span class="swatch called"></span>调用模型 2（任一执行器列均值 &lt; 0.95，写入动作）</div>
+            <div><span class="swatch zero"></span>未调用模型 2（动作历史默认 0，不跳过）</div>
+            <div><span class="swatch done"></span>完成确认（done_now 变 1）</div>
+            <div class="legend-scale"><span>-1 危险</span><i></i><span>+1 安全</span></div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- 右侧主工作区 -->
+      <main class="workspace">
+        <!-- 播放器 -->
+        <section class="panel player-panel">
+          <div class="panel-title">Episode 时间轴播放器 <span id="playerBadge">EP_000001</span></div>
+          <div class="player-layout">
+            <div class="frame-col">
+              <div class="frame-canvas-wrap">
+                <canvas id="frameCanvas" width="512" height="512"></canvas>
+                <div class="frame-tag" id="frameTag">128×128</div>
+              </div>
+              <div class="frame-toggles">
+                <label><input type="checkbox" id="toggleBbox" checked> 目标 2D 框</label>
+                <label><input type="checkbox" id="toggleEE" checked> 末端 2D 投影</label>
+              </div>
+            </div>
+            <div class="player-side">
+              <div class="now-row">
+                <span class="phase-pill" id="phasePill">-</span>
+                <span class="mono" id="nowTime">t = 0.00 s</span>
+                <span class="mono muted" id="nowFrame">frame -/-</span>
+              </div>
+              <div class="controls-row">
+                <button id="btnPlay" class="btn primary">▶ 播放</button>
+                <button id="btnPrev" class="btn">◀ 上一帧</button>
+                <button id="btnNext" class="btn">下一帧 ▶</button>
+                <select id="speedSel" title="播放速度">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+                <label class="chk"><input type="checkbox" id="loopChk"> 循环</label>
+              </div>
+              <input type="range" id="frameSlider" min="0" max="0" value="0" step="1">
+              <div class="scrub-labels">
+                <span>pre-roll</span><span>t = 0 任务开始</span><span>完成确认</span><span>tail 3s</span>
+              </div>
+              <div class="player-kpis" id="playerKpis"></div>
+            </div>
+          </div>
+          <div class="timeline-wrap">
+            <canvas id="timelineCanvas"></canvas>
+          </div>
+          <div class="timeline-legend">
+            <span>点击/拖动时间轴跳转帧</span>
+            <span><i class="tick called"></i>模型2调用（任一列均值 &lt; 0.95）</span>
+            <span><i class="tick zero"></i>默认0动作</span>
+            <span><i class="tick done"></i>完成确认</span>
+          </div>
+        </section>
+
+        <!-- 样本检查器 -->
+        <section class="panel inspector-panel">
+          <div class="panel-title">样本检查器 · 当前决策时刻 <span id="sampleId">-</span></div>
+          <div id="preRollNotice" class="notice hidden">
+            当前为初始静止补帧（pre-roll），任务尚未开始、无动作历史。请选择 t ≥ 0 的任务决策帧查看模型 1 / 模型 2 训练样本。
+          </div>
+          <div id="sampleBody">
+            <div class="sample-meta" id="sampleMeta"></div>
+            <div class="inspector-grid">
+              <!-- 模型1 输入 -->
+              <section class="subpanel">
+                <h3><i class="dot cyan"></i>模型 1 · 输入 <small>MODEL 1 INPUT</small></h3>
+                <div id="m1Instruction" class="kv"></div>
+                <div class="sub-label">3 秒单视角视频窗口 · 12 帧（128×128，4Hz · 相机绕竖直轴同步旋转）</div>
+                <div id="videoStrip" class="video-strip"></div>
+                <div class="sub-label">完整动作历史
+                  <span class="muted">从任务开始到当前之前 · 未调用模型2的步填 0 且不跳过</span>
+                </div>
+                <div class="action-hist-wrap">
+                  <canvas id="actionHistCanvas"></canvas>
+                </div>
+                <div id="actionHistStats" class="mini-stats"></div>
+                <div class="shape-line">video_in [12,128,128,3] · instruction_id · action_hist [160,9] + mask [160] · action_len <span id="actionLenVal">0</span></div>
+              </section>
+
+              <!-- 模型1 输出 -->
+              <section class="subpanel">
+                <h3><i class="dot amber"></i>模型 1 · 输出 / 标签 <small>MODEL 1 OUTPUT</small></h3>
+                <div class="sub-label row-between"><span>安全系数矩阵 12 × 5</span><span class="muted">越接近 +1 越安全</span></div>
+                <div id="safetyHeatmap" class="safety-heatmap"></div>
+                <div class="heat-legend">底部“列均值”行 = 每个执行器未来 12 步安全向量均值；<b>橙色格</b>表示该列均值 &lt; 0.95，触发调用模型 2。</div>
+                <div id="gateBox" class="gate-box"></div>
+                <div class="grid2">
+                  <div class="mini-card">
+                    <span class="muted">目标物体 2D 框</span>
+                    <b class="mono" id="bboxCoords">-</b>
+                    <span class="tiny" id="bboxMeta">-</span>
+                  </div>
+                  <div class="mini-card">
+                    <span class="muted">任务完成标签</span>
+                    <b class="mono" id="doneLabels">-</b>
+                    <span class="tiny" id="doneMeta">-</span>
+                  </div>
+                </div>
+                <div class="shape-line">safety_matrix [12,5] ∈ [-1,1] · bbox [4] · done_prob(label) [1]</div>
+              </section>
+
+              <!-- 模型2 输入输出 -->
+              <section class="subpanel">
+                <h3><i class="dot green"></i>模型 2 · 输入 / 输出 <small>MODEL 2</small></h3>
+                <div class="sub-label">输入：最近 3 秒状态窗口 12 × 43</div>
+                <div class="curve-controls">
+                  <select id="stateChannelSel">
+                    <option value="q">关节角 q（J1~J4，rad）</option>
+                    <option value="qd">关节速度 qd（rad/s）</option>
+                    <option value="tau">关节力矩 tau（N·m）</option>
+                    <option value="grip">夹爪力 / 目标力（N）</option>
+                    <option value="gap">夹爪开口 gap / 滑移 slip</option>
+                    <option value="gripmode">夹爪模式 / 接触标志</option>
+                  </select>
+                  <span class="tiny muted" id="stateChannelInfo"></span>
+                </div>
+                <canvas id="stateChart" class="chart-canvas"></canvas>
+                <div class="sub-label">目标框 <span class="mono" id="m2Bbox">-</span> · 最小执行器列均值 <span class="mono" id="m2SMean">-</span></div>
+                <div class="sub-label">输出 / 标签：未来 3 秒 12 步动作 chunk [12,9]（J1~J4 Δq / 夹爪）</div>
+                <canvas id="actionChart" class="chart-canvas"></canvas>
+                <div id="actionSummary" class="action-summary"></div>
+                <div class="shape-line">state_hist [12,43] · safety_matrix [12,5] · bbox [4] → action_chunk [12,9]</div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- 统计图表 -->
+        <section class="panel charts-panel">
+          <div class="panel-title">数据集统计与分布 <span>STATISTICS</span></div>
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="sub-label">门控指标：各执行器安全向量均值的最小值</div>
+              <canvas id="safetySeriesCanvas"></canvas>
+              <div class="chart-note">红线：门控阈值 0.95；任意一个执行器未来 12 步安全向量均值 &lt; 0.95 即调用模型 2（橙点），全部 ≥ 0.95 时不调用（灰点，动作历史默认 0）。细线为 12×5 整体均值。</div>
+            </div>
+            <div class="chart-card">
+              <div class="sub-label">各执行器安全均值</div>
+              <canvas id="actuatorBarCanvas"></canvas>
+              <div class="chart-note" id="barNote"></div>
+            </div>
+            <div class="chart-card">
+              <div class="sub-label">目标框可见率 / 有效标记</div>
+              <canvas id="bboxVisCanvas"></canvas>
+              <div class="chart-note">5×5 射线采样得到的可见比例（0~1）与 bbox_valid。</div>
+            </div>
+            <div class="chart-card">
+              <div class="sub-label">模型输入输出形状速查</div>
+              <div id="shapeSpecTable" class="shape-table"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="footer">
+      Robo Grasp Lab · Dataset v8 训练数据集 · 1000 条 Episode = 10 条指令 × 10 个初始状态分区 S0–S9 × 10 条 · train 800 / val 100 / test 100（80%/10%/10%）· 高位中央固定高度相机 128×128 RGB @4Hz · 视角绕竖直轴随底座偏航同步旋转 · 3 秒 = 12 决策步 · 2D-only
+    </footer>
+  </div>
+
+  <script src="data_v8/episode_index.js"></script>
+  <script src="data_v8/episodes/ep_000001.js"></script>
+  <script src="app_v8.js"></script>
+</body>
+</html>

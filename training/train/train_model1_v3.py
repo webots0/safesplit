@@ -1,0 +1,220 @@
+"""Phase A1 (v3)：训练模型 1（SafetyWorldModel，dataset_v3 2000 条）
+用法（在项目根目录运行）:
+  python training/train/train_model1.py \
+      --config training/configs_v3/model1.yaml
+"""
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import torch
+
+TRAIN_DIR = Path(__file__).resolve().parents[1]
+if str(TRAIN_DIR) not in sys.path:
+    sys.path.insert(0, str(TRAIN_DIR))
+
+from data.dataset_v3 import Model1DatasetV3 as Model1Dataset, make_loader
+from losses.losses import model1_loss
+from models.model1 import SafetyWorldModel
+from utils.checkpoint import save_checkpoint
+from utils.common import ROOT, append_jsonl, load_yaml, resolve_path, save_json, set_seed
+from utils.eval_utils import evaluate_model1
+from utils.train_utils import (
+    count_parameters,
+    get_device,
+    make_warmup_cosine_scheduler,
+    move_batch,
+)
+
+
+def parse_args():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="training/configs_v3/model1.yaml")
+    ap.add_argument("--epochs", type=int, default=None)
+    ap.add_argument("--max-train", type=int, default=0, help="仅取前 N 条训练样本（调试）")
+    ap.add_argument("--max-val", type=int, default=0, help="仅取前 N 条验证样本（调试）")
+    ap.add_argument("--batch-size", type=int, default=None)
+    ap.add_argument("--no-aug", action="store_true")
+    ap.add_argument("--tag", default="", help="输出目录后缀（调试用）")
+    return ap.parse_args()
+
+
+def main():
+    args = parse_args()
+    cfg = load_yaml(args.config)
+    set_seed(cfg.get("seed", 42))
+    device = get_device()
+    use_amp = bool(cfg["train"].get("amp", True)) and device.type == "cuda"
+    print(f"[model1] device={device} amp={use_amp} torch={torch.__version__}")
+
+    dcfg = cfg["data"]
+    mcfg = cfg["model1"]
+    tcfg = cfg["train"]
+    lcfg = cfg.get("loss", {})
+    epochs = args.epochs if args.epochs is not None else int(tcfg["epochs"])
+    batch_size = args.batch_size if args.batch_size is not None else int(dcfg["batch_size"])
+    grad_accum = max(1, int(dcfg.get("grad_accum", 1)))
+    num_workers = int(dcfg.get("num_workers", 0))
+
+    data_dir = resolve_path(dcfg["data_dir"])
+    frame_stride = max(1, int(dcfg.get("frame_stride", 1)))
+    train_ds = Model1Dataset(
+        data_dir=data_dir, split="train", augment=(bool(dcfg.get("augment", True)) and not args.no_aug),
+        seed=cfg.get("seed", 42), frame_stride=frame_stride,
+    )
+    val_ds = Model1Dataset(data_dir=data_dir, split="val", augment=False, seed=cfg.get("seed", 42))
+    if args.max_train > 0:
+        train_ds.items = train_ds.items[:args.max_train]
+    if args.max_val > 0:
+        val_ds.items = val_ds.items[:args.max_val]
+    print(f"[data] train={len(train_ds)} val={len(val_ds)} frame_stride={frame_stride} cache={train_ds.frame_store.mode}")
+
+    train_loader = make_loader(train_ds, batch_size=batch_size, shuffle=True, num_workers=num_workers)
+    val_loader = make_loader(val_ds, batch_size=max(batch_size, 16), shuffle=False, num_workers=num_workers)
+
+    model = SafetyWorldModel(
+        num_instructions=10,
+        d_model=int(mcfg["d_model"]),
+        d_hist=int(mcfg["d_hist"]),
+        dropout=float(mcfg["dropout"]),
+        hist_dropout=float(mcfg.get("hist_dropout", 0.15)),
+        enc_channels=tuple(mcfg["enc_channels"]),
+        n_heads=int(mcfg.get("n_heads", 4)),
+        temporal_layers=int(mcfg.get("temporal_layers", 2)),
+        fusion_hidden=int(mcfg.get("fusion_hidden", 512)),
+        decoder_layers=int(mcfg.get("decoder_layers", 2)),
+    ).to(device)
+    print(f"[model1] params total={count_parameters(model):,} "
+          f"encoder={count_parameters(model.frame_encoder):,} "
+          f"other={count_parameters(model) - count_parameters(model.frame_encoder):,}")
+
+    encoder_params = model.encoder_parameters()
+    other_params = model.other_parameters()
+    optimizer = torch.optim.AdamW(
+        [
+            {"params": other_params, "lr": float(tcfg["lr"])},
+            {"params": encoder_params, "lr": float(tcfg["lr_backbone"])},
+        ],
+        weight_decay=float(tcfg.get("weight_decay", 0.02)),
+    )
+    freeze_epochs = int(tcfg.get("freeze_backbone_epochs", 0))
+    for p in encoder_params:
+        p.requires_grad = freeze_epochs <= 0
+    if freeze_epochs > 0:
+        print(f"[model1] freeze frame_encoder for first {freeze_epochs} epochs")
+
+    steps_per_epoch = max(1, (len(train_loader) + grad_accum - 1) // grad_accum)
+    total_steps = steps_per_epoch * epochs
+    scheduler = make_warmup_cosine_scheduler(
+        optimizer, total_steps, warmup_ratio=float(tcfg.get("warmup_ratio", 0.05)),
+    )
+    scaler = torch.cuda.amp.GradScaler(enabled=use_amp)
+
+    out_dir = resolve_path(tcfg["output_dir"] + (("_" + args.tag) if args.tag else ""))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    save_json(cfg, out_dir / "config_used.json")
+    log_path = out_dir / "train_log.jsonl"
+    if log_path.exists():
+        log_path.unlink()
+
+    best_score = -1e9
+    best_metrics = None
+    best_epoch = -1
+    no_improve = 0
+    patience = int(tcfg.get("early_stop_patience", 8))
+    grad_clip = float(tcfg.get("grad_clip", 1.0))
+
+    for epoch in range(epochs):
+        t0 = time.time()
+        if freeze_epochs > 0 and epoch == freeze_epochs:
+            for p in encoder_params:
+                p.requires_grad = True
+            print(f"[model1] epoch {epoch+1}: unfreeze frame_encoder")
+        model.train()
+        optimizer.zero_grad(set_to_none=True)
+        train_loss_sum = 0.0
+        train_n = 0
+        comp_sums = {}
+        for i, batch in enumerate(train_loader):
+            batch = move_batch(batch, device)
+            with torch.cuda.amp.autocast(enabled=use_amp):
+                out = model(
+                    batch["video"], batch["instruction_id"],
+                    batch["action_hist"], batch["hist_mask"],
+                )
+                losses = model1_loss(out, batch, weights=lcfg)
+                loss = losses["total"]
+            B = batch["video"].size(0)
+            train_loss_sum += float(loss.item()) * B
+            train_n += B
+            for k, v in losses.items():
+                if k == "total":
+                    continue
+                comp_sums[k] = comp_sums.get(k, 0.0) + float(v.item()) * B
+
+            scaler.scale(loss / grad_accum).backward()
+            if (i + 1) % grad_accum == 0 or (i + 1) == len(train_loader):
+                if grad_clip > 0:
+                    scaler.unscale_(optimizer)
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+                scaler.step(optimizer)
+                scaler.update()
+                optimizer.zero_grad(set_to_none=True)
+                scheduler.step()
+
+        val_metrics = evaluate_model1(model, val_loader, device, loss_weights=lcfg, amp=use_amp)
+        train_loss = train_loss_sum / max(1, train_n)
+        score = float(val_metrics.get("gate_f1", 0.0) - val_metrics.get("false_safe_rate", 0.0))
+        lr_now = optimizer.param_groups[0]["lr"]
+        rec = {
+            "epoch": epoch + 1,
+            "lr": lr_now,
+            "train_loss": train_loss,
+            "train_safety_loss": comp_sums.get("safety", 0.0) / max(1, train_n),
+            "train_bbox_loss": comp_sums.get("bbox", 0.0) / max(1, train_n),
+            "train_done_loss": comp_sums.get("done", 0.0) / max(1, train_n),
+            **val_metrics,
+            "score": score,
+            "seconds": time.time() - t0,
+        }
+        append_jsonl(rec, log_path)
+        print(
+            f"[ep {epoch+1:02d}/{epochs}] lr={lr_now:.2e} train_loss={train_loss:.4f} "
+            f"val_loss={val_metrics['val_loss']:.4f} safety_mae={val_metrics['safety_mae']:.4f} "
+            f"gate_f1={val_metrics['gate_f1']:.3f} false_safe={val_metrics['false_safe_rate']:.3f} "
+            f"bbox_mIoU={val_metrics['bbox_miou']:.3f} done_f1={val_metrics['done_f1']:.3f} "
+            f"score={score:.3f} ({rec['seconds']:.1f}s)"
+        )
+
+        save_checkpoint(
+            out_dir / "last.pt", model, optimizer, epoch + 1, cfg,
+            metrics=val_metrics, extra={"train_loss": train_loss},
+        )
+        if score > best_score:
+            best_score = score
+            best_epoch = epoch + 1
+            best_metrics = val_metrics
+            save_checkpoint(
+                out_dir / "best.pt", model, optimizer, epoch + 1, cfg,
+                metrics=val_metrics, extra={"train_loss": train_loss, "score": score},
+            )
+            no_improve = 0
+        else:
+            no_improve += 1
+            if no_improve >= patience:
+                print(f"[model1] early stop at epoch {epoch+1} (best epoch {best_epoch}, score={best_score:.3f})")
+                break
+
+    summary = {
+        "best_epoch": best_epoch,
+        "best_score": best_score,
+        "best_metrics": best_metrics,
+        "output_dir": str(out_dir),
+    }
+    save_json(summary, out_dir / "summary.json")
+    print("[model1] done:", summary)
+
+
+if __name__ == "__main__":
+    main()

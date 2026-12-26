@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Dataset Capture Scene v6 (single fixed camera 256x256 + full reachable table + L_MAX=160)</title>
+  <style>
+    html, body { margin: 0; background: #05080d; color: #9fb3c8; font-family: monospace; }
+    #captureCanvas { display: block; width: 256px; height: 256px; image-rendering: pixelated; border: 1px solid #23303f; margin: 12px; }
+    #status { margin: 12px; font-size: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <canvas id="captureCanvas"></canvas>
+  <div id="status">loading…</div>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/robot_v5.js"></script>
+  <script src="js/capture_v6.js"></script>
+</body>
+</html>

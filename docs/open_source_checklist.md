@@ -1,0 +1,56 @@
+# SafeSplit — Open-Source Release Checklist
+
+## Already prepared in this folder
+
+- [x] Standalone project directory (`open_source/robo-policy-testbench`, project name **SafeSplit**) separate from the original local experiment archive.
+- [x] Clean top-level `README.md`, `LICENSE` (MIT), `CONTRIBUTING.md`, `THIRD_PARTY_NOTICES.md`.
+- [x] `.gitignore` excludes datasets, model weights, caches, outputs, logs, screenshots and node_modules.
+- [x] `.gitattributes` and `.editorconfig`.
+- [x] `requirements.txt` and `package.json` (Node/Playwright).
+- [x] Source code for web UI, simulator, capture tools, training experiments and tests.
+- [x] Dataset cards and small metadata examples under `docs/datasets/`.
+- [x] Selected benchmark reports under `benchmarks/reports/`.
+- [x] Local user-profile absolute paths removed from copied source/docs; release server can start with zero loaded versions.
+- [x] Server startup patched to skip unavailable versions and print a source-only-checkout message.
+
+## Not included (intentional)
+
+- Full image datasets (`dataset_v0`, `dataset_v8`, `dataset_v9_phase`,
+  `dataset_v10_obstacle_pose`, `dataset_v10_phase`) — multi-GB; regenerate with `tools/`.
+- Model checkpoints `*.pt` / caches `*.npy` — regenerate via training scripts.
+- Generated screenshots `test/shots/`, local logs, `__pycache__`, temporary patch scripts.
+- Real-robot hardware code or private credentials (none present in the source tree).
+
+## Before the first push
+
+1. Review `README.md` and replace any project-specific wording or license holder if desired.
+2. Run from this folder:
+
+   ```bash
+   python scripts/check_release.py
+   # optional local sanity: start server on a spare port
+   python server/infer_server.py --port 7861
+   ```
+
+3. Initialize and inspect Git (do not commit until you are ready):
+
+   ```bash
+   git init
+   git add .
+   git status
+   git ls-files | sort | head -100
+   # make sure no dataset_*/, *.pt, *.npy, node_modules/ or logs are staged
+   git commit -m "Initial open-source release"
+   git branch -M main
+   ```
+
+4. Create a GitHub repository and add the remote only when ready:
+
+   ```bash
+   git remote add origin <your-repo-url>
+   git push -u origin main
+   ```
+
+5. If you want to distribute large datasets/checkpoints later, use GitHub Releases, Zenodo,
+   Hugging Face Datasets/Models, or Git LFS, and update `docs/datasets.md` /
+   `docs/checkpoints.md` with download links and licenses.

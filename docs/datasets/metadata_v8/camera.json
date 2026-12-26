@@ -1,0 +1,85 @@
+{
+  "name": "high_center_fixed_height_vertical_axis_camera_128",
+  "description": "单相机 cam0 固定在桌面中央高处（位置/高度固定，始终垂直俯视桌面中心）；视角绕垂直于桌面的竖直轴（Z 轴）旋转，旋转角与机械臂底座偏航 q[0] 保持一致（相机世界 rotation.y = -q[0]，与 armParts.baseYaw.rotation.y 同向同角）；输出 128×128 RGB 单视角画面，同时作为 bbox/state 2D 投影坐标系（逐帧旋转位姿）。",
+  "views": 1,
+  "view_ids": [
+    "cam0"
+  ],
+  "bbox_reference_view": "cam0",
+  "width": 128,
+  "height": 128,
+  "fps": 4,
+  "fov_deg": 50,
+  "position_world": [
+    -0.18,
+    2.05,
+    0
+  ],
+  "height_m": 2.05,
+  "look_at_world": [
+    -0.18,
+    0,
+    0
+  ],
+  "look_at_note": "相机正下方桌面中心点（固定不变，垂直俯视）；逐帧只绕竖直轴旋转，旋转角见 decisions.arrays.camera_rotation_y_rad / camera_base_yaw_rad / camera_quaternion。",
+  "camera_tracking": {
+    "enabled": true,
+    "mode": "high_center_fixed_height_vertical_axis_rotation_matches_base_yaw",
+    "description": "相机固定在桌面中央高处，位置与高度固定，始终垂直俯视桌面中心；视角绕垂直于桌面的竖直轴（Z 轴）旋转，旋转角与机械臂底座偏航 q[0] 保持一致（相机世界 rotation.y = -q[0]，与 armParts.baseYaw.rotation.y 同向同角）；不随末端高度做俯仰跟随。",
+    "position": [
+      -0.18,
+      2.05,
+      0
+    ],
+    "height_m": 2.05,
+    "look_at_center": [
+      -0.18,
+      0,
+      0
+    ],
+    "rotation_axis": "vertical axis perpendicular to table (scene world Y = robot Z-up axis)",
+    "rotation_source": "sim.q[0] (J1 base yaw)",
+    "rotation_world_y": "-sim.q[0] (same as armParts.baseYaw.rotation.y)",
+    "height_fixed": true,
+    "rotation_only": true,
+    "fov_deg": 50
+  },
+  "cameras": [
+    {
+      "id": "cam0",
+      "position_world": [
+        -0.18,
+        2.05,
+        0
+      ],
+      "look_at_world": [
+        -0.18,
+        0,
+        0
+      ],
+      "width": 128,
+      "height": 128,
+      "fps": 4,
+      "fov_deg": 50,
+      "fixed_position": true,
+      "fixed_height": true,
+      "tracking": true,
+      "tracking_mode": "vertical_axis_rotation_matches_base_yaw",
+      "intrinsics_px": {
+        "fx": 137.248,
+        "fy": 137.248,
+        "cx": 64,
+        "cy": 64
+      },
+      "role": "primary：模型 1 单视角输入画面与单 box 输出 / state 2D 投影坐标系（高位中央固定高度相机，绕竖直轴随底座偏航同步旋转）"
+    }
+  ],
+  "intrinsics_px": {
+    "fx": 137.248,
+    "fy": 137.248,
+    "cx": 64,
+    "cy": 64
+  },
+  "frame_layout": "episodes/ep_XXXXXX/frames/cam0/<idx>.png（128×128 RGB）",
+  "usage": "仅用于数据集生成/2D标签投影与复现；模型 1 输入为单路 128×128 RGB 2D 帧（相机高度固定，绕竖直轴随底座旋转同步），单 box 标签对应 cam0。"
+}

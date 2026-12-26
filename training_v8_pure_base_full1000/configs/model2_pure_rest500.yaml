@@ -1,0 +1,41 @@
+# v8_pure_base_full1000：模型2 transport 分支在剩余500组上用新模型1缓存训练
+# base 使用新训练的 model2_base_rest500
+seed: 42
+data:
+  data_dir: dataset_v8
+  subset_file: training_v8_pure_base_full1000/subset_rest500.json
+  batch_size: 256
+  mix_prob: 0.5
+  noise_bbox: 0.005
+  aug_prob: 0.5
+  max_step: 0.04
+  synth_per_sample: 5
+model2:
+  horizon: 2
+  bbox_dim: 8
+  d_model: 128
+  n_heads: 4
+  dropout: 0.1
+  state_layers: 2
+  safety_layers: 1
+  fusion_layers: 2
+  decoder_layers: 2
+  ffn: 512
+  transport_hidden: 256
+  use_branch: true
+train:
+  epochs: 100
+  lr: 0.001
+  weight_decay: 0.0001
+  warmup_ratio: 0.05
+  output_dir: training_v8_pure_base_full1000/outputs/model2_pure_rest500
+  base_ckpt: training_v8_pure_base_full1000/outputs/model2_base_rest500/best_pred.pt
+  pred_cache_dir: training_v8_pure_base_full1000/outputs/model1_preds_rest500
+loss:
+  dq: 1.0
+  mode: 1.0
+  gap: 0.8
+  force: 0.5
+  label_smoothing: 0.02
+  force_scale: 4.0
+  force_weight_nonforce: 0.2

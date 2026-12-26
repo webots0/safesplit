@@ -1,0 +1,36 @@
+# v8 模型 2 Stage A（真值 safety/bbox 输入；dataset_v8 1000 条；60 epochs）
+seed: 42
+data:
+  data_dir: dataset_v8
+  batch_size: 128
+  augment: true
+  l_max: 160
+  noise_state: 0.02
+  noise_safety: 0.01
+  noise_bbox: 0.005
+model2:
+  d_model: 128
+  n_heads: 4
+  dropout: 0.1
+  state_layers: 2
+  safety_layers: 1
+  fusion_layers: 2
+  decoder_layers: 2
+  ffn: 512
+train:
+  epochs: 60
+  lr: 0.001
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  early_stop_patience: 80
+  amp: true
+  output_dir: training_v8/outputs/model2
+loss:
+  dq: 1.0
+  mode: 1.0
+  gap: 0.8
+  force: 0.5
+  label_smoothing: 0.02
+  force_scale: 4.0
+  force_weight_nonforce: 0.2

@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node / Playwright
+node_modules/
+npm-debug.log*
+yarn-error.log*
+playwright-report/
+test-results/
+blob-report/
+
+# Datasets — intentionally excluded from the source repository
+dataset_*/
+!docs/datasets/
+!docs/datasets/**
+
+# Model weights, arrays, caches and checkpoints
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.npy
+*.npz
+*.pkl
+*.pickle
+training*/cache/
+training/cache/
+training*/outputs*/
+training/outputs*/
+training*/logs/
+training/logs/
+*.log
+
+# Generated UI screenshots and local scratch files
+test/shots/
+test/_*
+test/*.png
+*.tmp
+*.bak
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

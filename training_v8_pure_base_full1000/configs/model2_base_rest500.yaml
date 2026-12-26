@@ -1,0 +1,45 @@
+# v8_pure_base_full1000：模型2 base 在剩余500组上用新模型1预测缓存继续训练
+# 初始化：training_v8_2box/outputs/model2_2box/best_pred.pt（前500组 base）
+seed: 42
+data:
+  data_dir: dataset_v8
+  labels_dir: dataset_v9_phase
+  subset_file: training_v8_pure_base_full1000/subset_rest500.json
+  batch_size: 128
+  augment: true
+  l_max: 160
+  mix_prob: 0.5
+  noise_state: 0.02
+  noise_safety: 0.02
+  noise_bbox: 0.01
+model2:
+  horizon: 2
+  bbox_dim: 8
+  d_model: 128
+  n_heads: 4
+  dropout: 0.1
+  state_layers: 2
+  safety_layers: 1
+  fusion_layers: 2
+  decoder_layers: 2
+  ffn: 512
+train:
+  epochs: 20
+  lr: 0.0002
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  early_stop_patience: 60
+  amp: true
+  output_dir: training_v8_pure_base_full1000/outputs/model2_base_rest500
+  model1_ckpt: training_v8_pure_base_full1000/outputs/model1_2box_rest500/best.pt
+  init_from: training_v8_2box/outputs/model2_2box/best_pred.pt
+  pred_cache_dir: training_v8_pure_base_full1000/outputs/model1_preds_rest500
+loss:
+  dq: 1.0
+  mode: 1.0
+  gap: 0.8
+  force: 0.5
+  label_smoothing: 0.02
+  force_scale: 4.0
+  force_weight_nonforce: 0.2

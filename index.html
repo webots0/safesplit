@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>机械臂力控夹取仿真 · Robo Grasp Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+  <div class="bg-vignette"></div>
+
+  <!-- ================= 左侧控制面板 ================= -->
+  <aside class="panel panel-left">
+    <div class="brand">
+      <div class="brand-mark"><i></i></div>
+      <div class="brand-text">
+        <h1>ROBO GRASP LAB</h1>
+        <p>机械臂运动控制 · 夹爪力控 · 刚体摩擦仿真</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-title"><span class="dot cyan"></span>演示设置<span class="tag">CONTROL</span></div>
+
+      <div class="field-label">夹取对象</div>
+      <div class="segmented" id="objSelect">
+        <button class="seg-btn active" data-obj="cube">
+          <span class="glyph glyph-cube"></span>
+          <span class="seg-text"><b>立方体</b><small>60mm · 0.35 kg</small></span>
+        </button>
+        <button class="seg-btn" data-obj="cylinder">
+          <span class="glyph glyph-cyl"></span>
+          <span class="seg-text"><b>圆柱体</b><small>⌀60×90mm · 0.45 kg</small></span>
+        </button>
+      </div>
+
+      <div class="field-label row-between">
+        <span>目标夹持力（单指）</span>
+        <b class="mono accent" id="forceVal">8.0 N</b>
+      </div>
+      <input type="range" id="forceSlider" min="1" max="20" step="0.5" value="8">
+      <div class="range-scale"><span>1 N</span><span>10 N</span><span>20 N</span></div>
+      <div class="hint-row" id="forceHint"><span id="forceHintLead">静摩擦所需 ≥ </span><b class="mono" id="minForceVal">2.6 N</b><span id="forceHintTail"> / 指（μ = 0.65）</span></div>
+
+      <div class="field-label">仿真速度</div>
+      <div class="speed-group" id="speedGroup">
+        <button data-speed="0.5">0.5×</button>
+        <button data-speed="1" class="active">1.0×</button>
+        <button data-speed="1.5">1.5×</button>
+        <button data-speed="2">2.0×</button>
+      </div>
+
+      <div class="actions">
+        <button id="startBtn" class="btn primary">▶ 开始自动夹取</button>
+        <button id="resetBtn" class="btn ghost" title="重置场景">↺ 重置</button>
+      </div>
+      <div class="actions secondary-actions">
+        <button id="pauseBtn" class="btn subtle">⏸ 暂停</button>
+        <button id="viewResetBtn" class="btn subtle">⌖ 全景视角</button>
+        <button id="viewCloseBtn" class="btn subtle">◎ 抓取特写</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span class="dot amber"></span>控制流程<span class="tag">STATE MACHINE</span></div>
+      <div class="state-now">
+        <span id="stateLabel">待机</span>
+        <span id="stateSub" class="muted">机械臂已就位 · 等待开始</span>
+      </div>
+      <div class="phase-grid" id="phaseGrid"></div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-meta"><span id="simTimeLabel" class="mono">T+ 0.0 s</span><span id="progressLabel" class="mono">0%</span></div>
+      </div>
+    </section>
+
+    <section class="card legend">
+      <div><span class="dot cyan"></span>抓取区 PICK</div>
+      <div><span class="dot amber"></span>放置区 PLACE</div>
+      <div><span class="dot green"></span>力传感器 · 摩擦力闭环</div>
+    </section>
+  </aside>
+
+  <!-- ================= 右侧遥测面板 ================= -->
+  <aside class="panel panel-right">
+    <section class="card">
+      <div class="card-title"><span class="dot cyan"></span>夹爪力传感器<span class="tag" id="sensorTag">FORCE SENSOR</span></div>
+
+      <div class="force-top">
+        <div class="force-main">
+          <div id="forceBig" class="big-num">0.00<span>N</span></div>
+          <div class="muted small">实测夹持力 · 均值</div>
+        </div>
+        <div class="force-split">
+          <div><span class="muted">左指</span><b class="mono" id="forceL">0.00 N</b></div>
+          <div><span class="muted">右指</span><b class="mono" id="forceR">0.00 N</b></div>
+        </div>
+      </div>
+
+      <div class="gauge">
+        <div class="gauge-track">
+          <div class="gauge-fill" id="gaugeFill"></div>
+          <div class="gauge-marker min" id="gaugeMin"><span>最小</span></div>
+          <div class="gauge-marker target" id="gaugeTarget"><span>目标</span></div>
+        </div>
+        <div class="gauge-ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20 N</span></div>
+      </div>
+
+      <div class="chart-wrap"><canvas id="forceChart"></canvas></div>
+      <div class="chart-legend">
+        <span><i class="lg cyan"></i>实测力</span>
+        <span><i class="lg amber dashed"></i>目标力</span>
+        <span><i class="lg red dashed"></i>摩擦所需</span>
+        <span class="mono chart-window">8s 窗口</span>
+      </div>
+
+      <div class="grip-status-row">
+        <div id="gripStatus" class="pill neutral">等待夹持</div>
+        <div class="margin-text">摩擦裕度 <b class="mono" id="marginVal">—</b></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span class="dot amber"></span>机械臂控制系统<span class="tag">SERVO 240Hz</span></div>
+      <div class="tcp-row">
+        <span class="muted">末端 TCP 位置</span>
+        <span class="mono" id="tcpPos">0.000, 0.300, 0.000</span>
+      </div>
+      <div class="joint-table">
+        <div class="joint-head"><span>关节</span><span>实际角</span><span>跟踪误差</span></div>
+        <div class="joint-row"><span class="jname">J1 底座偏航</span><span class="mono jval" id="j1Val">0.0°</span><span class="mono jerr" id="j1Err">0.00°</span></div>
+        <div class="joint-row"><span class="jname">J2 肩关节</span><span class="mono jval" id="j2Val">0.0°</span><span class="mono jerr" id="j2Err">0.00°</span></div>
+        <div class="joint-row"><span class="jname">J3 肘关节</span><span class="mono jval" id="j3Val">0.0°</span><span class="mono jerr" id="j3Err">0.00°</span></div>
+        <div class="joint-row"><span class="jname">J4 腕俯仰</span><span class="mono jval" id="j4Val">0.0°</span><span class="mono jerr" id="j4Err">0.00°</span></div>
+      </div>
+      <div class="info-grid">
+        <div><span class="muted">夹爪开口</span><b class="mono" id="gapVal">116.0 mm</b></div>
+        <div><span class="muted">末端速度</span><b class="mono" id="toolSpeed">0.000 m/s</b></div>
+        <div><span class="muted">最大关节误差</span><b class="mono" id="jointErrMax">0.00°</b></div>
+        <div><span class="muted">接触点 · 滑移</span><b class="mono" id="contactVal">0 · 0.0mm</b></div>
+      </div>
+    </section>
+
+    <section class="card engine-card">
+      <div class="card-title"><span class="dot green"></span>物理与控制器参数<span class="tag">ENGINE</span></div>
+      <div class="engine-grid">
+        <div><b>刚体求解</b><span>顺序冲量 ×14 · 240 Hz 固定步长</span></div>
+        <div><b>库仑摩擦</b><span>指垫 μ=0.65 · 桌面 μ=0.45</span></div>
+        <div><b>机械臂</b><span>解析 IK · 五次多项式 · PD+前馈</span></div>
+        <div><b>夹爪力控</b><span>目标斜坡 + 力前馈 + PI · 含传感器噪声</span></div>
+      </div>
+    </section>
+  </aside>
+
+  <div id="forceTag" class="force-tag"><i></i><span id="forceTagVal">0.0 N</span></div>
+  <div id="toast" class="toast"></div>
+  <div class="bottom-hint">左键拖拽旋转 · 滚轮缩放 · 右键平移 · 空格暂停 · R 重置</div>
+
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/robot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

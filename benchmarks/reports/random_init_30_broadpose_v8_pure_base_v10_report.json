@@ -1,0 +1,1210 @@
+{
+  "created_at": "2026-12-21T10:14:07.440Z",
+  "version": "v8_pure_base_v10",
+  "cases": 30,
+  "passed": 20,
+  "rate": 0.6667,
+  "by_group": {
+    "pick_interior": {
+      "runs": 9,
+      "passed": 5,
+      "rate": 0.5556
+    },
+    "pick_standard": {
+      "runs": 12,
+      "passed": 11,
+      "rate": 0.9167
+    },
+    "move_standard": {
+      "runs": 9,
+      "passed": 4,
+      "rate": 0.4444
+    }
+  },
+  "by_height_band": {
+    "0": {
+      "runs": 3,
+      "passed": 2,
+      "rate": 0.6667,
+      "y_min": 0.0743,
+      "y_max": 0.1084
+    },
+    "1": {
+      "runs": 3,
+      "passed": 1,
+      "rate": 0.3333,
+      "y_min": 0.1281,
+      "y_max": 0.1758
+    },
+    "2": {
+      "runs": 3,
+      "passed": 2,
+      "rate": 0.6667,
+      "y_min": 0.1871,
+      "y_max": 0.2139
+    },
+    "3": {
+      "runs": 3,
+      "passed": 2,
+      "rate": 0.6667,
+      "y_min": 0.2584,
+      "y_max": 0.2682
+    },
+    "4": {
+      "runs": 3,
+      "passed": 2,
+      "rate": 0.6667,
+      "y_min": 0.3078,
+      "y_max": 0.3521
+    },
+    "5": {
+      "runs": 3,
+      "passed": 2,
+      "rate": 0.6667,
+      "y_min": 0.3654,
+      "y_max": 0.4096
+    },
+    "6": {
+      "runs": 3,
+      "passed": 2,
+      "rate": 0.6667,
+      "y_min": 0.4294,
+      "y_max": 0.474
+    },
+    "7": {
+      "runs": 3,
+      "passed": 2,
+      "rate": 0.6667,
+      "y_min": 0.4924,
+      "y_max": 0.5141
+    },
+    "8": {
+      "runs": 3,
+      "passed": 3,
+      "rate": 1,
+      "y_min": 0.5673,
+      "y_max": 0.5899
+    },
+    "9": {
+      "runs": 3,
+      "passed": 2,
+      "rate": 0.6667,
+      "y_min": 0.6158,
+      "y_max": 0.6315
+    }
+  },
+  "mean_dist_m": 0.0684,
+  "errors": [],
+  "rows": [
+    {
+      "case": 1,
+      "group": "pick_interior",
+      "init": {
+        "x": -0.0588,
+        "y": 0.0907,
+        "z": 0.1649,
+        "band": 0
+      },
+      "ui_init_applied": {
+        "x": "-0.059",
+        "y": "0.091",
+        "z": "0.165"
+      },
+      "layout": {
+        "obj": [
+          0.05,
+          0.1
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0347,
+      "obj_final": [
+        0.005,
+        0.03,
+        0.176
+      ],
+      "steps": "32 / 200",
+      "sim_time": "8.00 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.050, 0.100) · 放置区(0.030, 0.200) · F=8.24N · 初始状态 S0 工具(-0.059, 0.091, 0.165) q_init=[0.399, 0.885, -1.744, -0.712]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=32 time=8.00s obj=[0.005, 0.03, 0.176] · 判据: inZone=true onTable=true released=true speed=0 dist=0.035 gap=115.4/99.8mm"
+    },
+    {
+      "case": 2,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.0206,
+        "y": 0.1281,
+        "z": -0.2862,
+        "band": 1
+      },
+      "ui_init_applied": {
+        "x": "-0.021",
+        "y": "0.128",
+        "z": "-0.286"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": false,
+      "result": "失败",
+      "dist_m": 0.212,
+      "obj_final": [
+        0.03,
+        0.03,
+        -0.012
+      ],
+      "steps": "75 / 200",
+      "sim_time": "19.25 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=8.77N · 初始状态 S1 工具(-0.021, 0.128, -0.286) q_init=[-0.588, 0.755, -1.333, -0.992]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务失败 · steps=75 time=19.25s obj=[0.03, 0.03, -0.012] · 判据: inZone=false onTable=true released=false speed=0 dist=0.2121 gap=4/99.8mm"
+    },
+    {
+      "case": 3,
+      "group": "pick_interior",
+      "init": {
+        "x": -0.1865,
+        "y": 0.2075,
+        "z": -0.212,
+        "band": 2
+      },
+      "ui_init_applied": {
+        "x": "-0.186",
+        "y": "0.207",
+        "z": "-0.212"
+      },
+      "layout": {
+        "obj": [
+          0.05,
+          0.1
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0121,
+      "obj_final": [
+        0.041,
+        0.03,
+        0.205
+      ],
+      "steps": "38 / 200",
+      "sim_time": "9.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.050, 0.100) · 放置区(0.030, 0.200) · F=7.19N · 初始状态 S2 工具(-0.186, 0.207, -0.212) q_init=[-0.677, 1.324, -1.970, -0.925]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=38 time=9.50s obj=[0.041, 0.03, 0.205] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0123 gap=115.1/99.8mm"
+    },
+    {
+      "case": 4,
+      "group": "move_standard",
+      "init": {
+        "x": -0.7245,
+        "y": 0.2586,
+        "z": 0.0881,
+        "band": 3
+      },
+      "ui_init_applied": {
+        "x": "-0.725",
+        "y": "0.259",
+        "z": "0.088"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": false,
+      "result": "失败",
+      "dist_m": 0.2,
+      "obj_final": [
+        0.03,
+        0.03,
+        0
+      ],
+      "steps": "80 / 200",
+      "sim_time": "20.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 推动红色立方体到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=8.49N · 初始状态 S3 工具(-0.725, 0.259, 0.088) q_init=[2.832, 1.551, -2.043, -1.080]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务失败 · steps=80 time=20.50s obj=[0.03, 0.03, 0] · 判据: inZone=false onTable=true released=true speed=0 dist=0.2 gap=87/99.8mm"
+    },
+    {
+      "case": 5,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.8311,
+        "y": 0.3521,
+        "z": -0.2926,
+        "band": 4
+      },
+      "ui_init_applied": {
+        "x": "-0.831",
+        "y": "0.352",
+        "z": "-0.293"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0396,
+      "obj_final": [
+        -0.008,
+        0.03,
+        0.189
+      ],
+      "steps": "46 / 200",
+      "sim_time": "11.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=7.95N · 初始状态 S4 工具(-0.831, 0.352, -0.293) q_init=[-2.486, 1.077, -1.132, -1.516]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务成功 · steps=46 time=11.50s obj=[-0.008, 0.03, 0.189] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0399 gap=115.1/99.8mm"
+    },
+    {
+      "case": 6,
+      "group": "move_standard",
+      "init": {
+        "x": -0.3413,
+        "y": 0.4087,
+        "z": 0.3543,
+        "band": 5
+      },
+      "ui_init_applied": {
+        "x": "-0.341",
+        "y": "0.409",
+        "z": "0.354"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": false,
+      "result": "失败",
+      "dist_m": 0.2244,
+      "obj_final": [
+        -0.014,
+        0.03,
+        -0.02
+      ],
+      "steps": "69 / 200",
+      "sim_time": "17.75 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 推动红色立方体到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=8.03N · 初始状态 S5 工具(-0.341, 0.409, 0.354) q_init=[1.272, 1.422, -1.413, -1.579]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务失败 · steps=69 time=17.75s obj=[-0.014, 0.03, -0.02] · 判据: inZone=false onTable=true released=true speed=0 dist=0.2242 gap=107.7/99.8mm"
+    },
+    {
+      "case": 7,
+      "group": "move_standard",
+      "init": {
+        "x": -0.0435,
+        "y": 0.4294,
+        "z": 0.3161,
+        "band": 6
+      },
+      "ui_init_applied": {
+        "x": "-0.043",
+        "y": "0.429",
+        "z": "0.316"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.05,
+      "obj_final": [
+        0.032,
+        0.03,
+        0.15
+      ],
+      "steps": "26 / 200",
+      "sim_time": "6.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 推动红色立方体到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=7.71N · 初始状态 S6 工具(-0.043, 0.429, 0.316) q_init=[0.660, 0.912, -0.626, -1.857]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=26 time=6.50s obj=[0.032, 0.03, 0.15] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0498 gap=57/99.8mm"
+    },
+    {
+      "case": 8,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.1452,
+        "y": 0.5026,
+        "z": 0.1378,
+        "band": 7
+      },
+      "ui_init_applied": {
+        "x": "-0.145",
+        "y": "0.503",
+        "z": "0.138"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0061,
+      "obj_final": [
+        0.024,
+        0.03,
+        0.201
+      ],
+      "steps": "34 / 200",
+      "sim_time": "8.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=9.28N · 初始状态 S7 工具(-0.145, 0.503, 0.138) q_init=[0.425, 1.486, -1.187, -1.870]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=34 time=8.50s obj=[0.024, 0.03, 0.201] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0062 gap=115.4/99.8mm"
+    },
+    {
+      "case": 9,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.4159,
+        "y": 0.5673,
+        "z": 0.2651,
+        "band": 8
+      },
+      "ui_init_applied": {
+        "x": "-0.416",
+        "y": "0.567",
+        "z": "0.265"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0136,
+      "obj_final": [
+        0.038,
+        0.03,
+        0.211
+      ],
+      "steps": "43 / 200",
+      "sim_time": "10.75 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=8.89N · 初始状态 S8 工具(-0.416, 0.567, 0.265) q_init=[1.443, 1.605, -1.091, -2.084]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=43 time=10.75s obj=[0.038, 0.03, 0.211] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0134 gap=115.2/99.8mm"
+    },
+    {
+      "case": 10,
+      "group": "move_standard",
+      "init": {
+        "x": -0.6604,
+        "y": 0.6158,
+        "z": -0.1659,
+        "band": 9
+      },
+      "ui_init_applied": {
+        "x": "-0.660",
+        "y": "0.616",
+        "z": "-0.166"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": false,
+      "result": "失败",
+      "dist_m": 0.1165,
+      "obj_final": [
+        0.076,
+        0.03,
+        0.093
+      ],
+      "steps": "73 / 200",
+      "sim_time": "18.75 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 推动红色立方体到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=7.66N · 初始状态 S9 工具(-0.660, 0.616, -0.166) q_init=[-2.473, 1.502, -0.799, -2.274]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务失败 · steps=73 time=18.75s obj=[0.076, 0.03, 0.093] · 判据: inZone=false onTable=true released=true speed=0 dist=0.1168 gap=107.7/99.8mm"
+    },
+    {
+      "case": 11,
+      "group": "move_standard",
+      "init": {
+        "x": 0.1139,
+        "y": 0.0743,
+        "z": -0.0565,
+        "band": 0
+      },
+      "ui_init_applied": {
+        "x": "0.114",
+        "y": "0.074",
+        "z": "-0.057"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": false,
+      "result": "失败",
+      "dist_m": 0.2,
+      "obj_final": [
+        0.03,
+        0.03,
+        0
+      ],
+      "steps": "3 / 200",
+      "sim_time": "1.25 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 推动红色立方体到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=7.25N · 初始状态 S0 工具(0.114, 0.074, -0.057) q_init=[-0.101, 0.527, -1.076, -1.022]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务失败 · steps=3 time=1.25s obj=[0.03, 0.03, 0] · 判据: inZone=false onTable=true released=true speed=0 dist=0.2 gap=116/99.8mm"
+    },
+    {
+      "case": 12,
+      "group": "pick_interior",
+      "init": {
+        "x": -0.6873,
+        "y": 0.1601,
+        "z": -0.0364,
+        "band": 1
+      },
+      "ui_init_applied": {
+        "x": "-0.687",
+        "y": "0.160",
+        "z": "-0.036"
+      },
+      "layout": {
+        "obj": [
+          0.05,
+          0.1
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": false,
+      "result": "失败",
+      "dist_m": 0.102,
+      "obj_final": [
+        0.05,
+        0.03,
+        0.1
+      ],
+      "steps": "92 / 200",
+      "sim_time": "23.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.050, 0.100) · 放置区(0.030, 0.200) · F=7.66N · 初始状态 S1 工具(-0.687, 0.160, -0.036) q_init=[-2.991, 1.461, -2.347, -0.684]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务失败 · steps=92 time=23.50s obj=[0.05, 0.03, 0.1] · 判据: inZone=false onTable=true released=false speed=0 dist=0.102 gap=4/99.8mm"
+    },
+    {
+      "case": 13,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.7999,
+        "y": 0.1871,
+        "z": 0.0103,
+        "band": 2
+      },
+      "ui_init_applied": {
+        "x": "-0.800",
+        "y": "0.187",
+        "z": "0.010"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0172,
+      "obj_final": [
+        0.02,
+        0.03,
+        0.186
+      ],
+      "steps": "47 / 200",
+      "sim_time": "11.75 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=8.79N · 初始状态 S2 工具(-0.800, 0.187, 0.010) q_init=[3.113, 1.255, -1.956, -0.870]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=47 time=11.75s obj=[0.02, 0.03, 0.186] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0174 gap=115.4/99.8mm"
+    },
+    {
+      "case": 14,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.3136,
+        "y": 0.2584,
+        "z": -0.3366,
+        "band": 3
+      },
+      "ui_init_applied": {
+        "x": "-0.314",
+        "y": "0.258",
+        "z": "-0.337"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0369,
+      "obj_final": [
+        -0.006,
+        0.03,
+        0.192
+      ],
+      "steps": "44 / 200",
+      "sim_time": "11.00 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=9.22N · 初始状态 S3 工具(-0.314, 0.258, -0.337) q_init=[-1.187, 1.342, -1.805, -1.107]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=44 time=11.00s obj=[-0.006, 0.03, 0.192] · 判据: inZone=true onTable=true released=true speed=0 dist=0.037 gap=115.3/99.8mm"
+    },
+    {
+      "case": 15,
+      "group": "move_standard",
+      "init": {
+        "x": 0.0798,
+        "y": 0.3078,
+        "z": 0.1865,
+        "band": 4
+      },
+      "ui_init_applied": {
+        "x": "0.080",
+        "y": "0.308",
+        "z": "0.186"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0269,
+      "obj_final": [
+        0.04,
+        0.031,
+        0.175
+      ],
+      "steps": "29 / 200",
+      "sim_time": "7.25 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 推动红色立方体到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=7.72N · 初始状态 S4 工具(0.080, 0.308, 0.186) q_init=[0.338, 0.780, -0.784, -1.567]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=29 time=7.25s obj=[0.04, 0.031, 0.175] · 判据: inZone=true onTable=true released=true speed=0.0082 dist=0.0266 gap=60.3/99.8mm"
+    },
+    {
+      "case": 16,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.1087,
+        "y": 0.4096,
+        "z": 0.3156,
+        "band": 5
+      },
+      "ui_init_applied": {
+        "x": "-0.109",
+        "y": "0.410",
+        "z": "0.316"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.013,
+      "obj_final": [
+        0.017,
+        0.03,
+        0.199
+      ],
+      "steps": "38 / 200",
+      "sim_time": "9.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=8.39N · 初始状态 S5 工具(-0.109, 0.410, 0.316) q_init=[0.747, 1.125, -1.021, -1.675]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=38 time=9.50s obj=[0.017, 0.03, 0.199] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0133 gap=115.4/99.8mm"
+    },
+    {
+      "case": 17,
+      "group": "pick_interior",
+      "init": {
+        "x": -0.6058,
+        "y": 0.4392,
+        "z": 0.197,
+        "band": 6
+      },
+      "ui_init_applied": {
+        "x": "-0.606",
+        "y": "0.439",
+        "z": "0.197"
+      },
+      "layout": {
+        "obj": [
+          0.05,
+          0.1
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0345,
+      "obj_final": [
+        0.063,
+        0.03,
+        0.19
+      ],
+      "steps": "43 / 200",
+      "sim_time": "10.75 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.050, 0.100) · 放置区(0.030, 0.200) · F=8.25N · 初始状态 S6 工具(-0.606, 0.439, 0.197) q_init=[2.241, 1.768, -1.657, -1.682]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=43 time=10.75s obj=[0.063, 0.03, 0.19] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0348 gap=115.1/99.8mm"
+    },
+    {
+      "case": 18,
+      "group": "pick_interior",
+      "init": {
+        "x": -0.1313,
+        "y": 0.4924,
+        "z": 0.2975,
+        "band": 7
+      },
+      "ui_init_applied": {
+        "x": "-0.131",
+        "y": "0.492",
+        "z": "0.297"
+      },
+      "layout": {
+        "obj": [
+          0.05,
+          0.1
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": false,
+      "result": "失败",
+      "dist_m": 0.0972,
+      "obj_final": [
+        0.045,
+        0.03,
+        0.104
+      ],
+      "steps": "76 / 200",
+      "sim_time": "19.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.050, 0.100) · 放置区(0.030, 0.200) · F=9.32N · 初始状态 S7 工具(-0.131, 0.492, 0.297) q_init=[0.750, 1.161, -0.810, -1.922]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务失败 · steps=76 time=19.50s obj=[0.045, 0.03, 0.104] · 判据: inZone=false onTable=true released=false speed=0 dist=0.097 gap=4/99.8mm"
+    },
+    {
+      "case": 19,
+      "group": "move_standard",
+      "init": {
+        "x": -0.6585,
+        "y": 0.5769,
+        "z": 0.0471,
+        "band": 8
+      },
+      "ui_init_applied": {
+        "x": "-0.658",
+        "y": "0.577",
+        "z": "0.047"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0191,
+      "obj_final": [
+        0.049,
+        0.03,
+        0.202
+      ],
+      "steps": "38 / 200",
+      "sim_time": "9.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 推动红色立方体到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=7.05N · 初始状态 S8 工具(-0.658, 0.577, 0.047) q_init=[2.919, 1.738, -1.172, -2.137]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=38 time=9.50s obj=[0.049, 0.03, 0.202] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0193 gap=101.3/99.8mm"
+    },
+    {
+      "case": 20,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.5048,
+        "y": 0.6315,
+        "z": 0.2866,
+        "band": 9
+      },
+      "ui_init_applied": {
+        "x": "-0.505",
+        "y": "0.631",
+        "z": "0.287"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0214,
+      "obj_final": [
+        0.017,
+        0.03,
+        0.217
+      ],
+      "steps": "48 / 200",
+      "sim_time": "12.00 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=8.20N · 初始状态 S9 工具(-0.505, 0.631, 0.287) q_init=[1.760, 1.371, -0.579, -2.363]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=48 time=12.00s obj=[0.017, 0.03, 0.217] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0213 gap=115.2/99.8mm"
+    },
+    {
+      "case": 21,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.4479,
+        "y": 0.1084,
+        "z": 0.3311,
+        "band": 0
+      },
+      "ui_init_applied": {
+        "x": "-0.448",
+        "y": "0.108",
+        "z": "0.331"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.012,
+      "obj_final": [
+        0.018,
+        0.03,
+        0.199
+      ],
+      "steps": "40 / 200",
+      "sim_time": "10.00 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=7.76N · 初始状态 S0 工具(-0.448, 0.108, 0.331) q_init=[1.565, 1.105, -2.085, -0.591]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=40 time=10.00s obj=[0.018, 0.03, 0.199] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0119 gap=115.2/99.8mm"
+    },
+    {
+      "case": 22,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.0074,
+        "y": 0.1758,
+        "z": 0.1607,
+        "band": 1
+      },
+      "ui_init_applied": {
+        "x": "-0.007",
+        "y": "0.176",
+        "z": "0.161"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0122,
+      "obj_final": [
+        0.023,
+        0.03,
+        0.19
+      ],
+      "steps": "40 / 200",
+      "sim_time": "10.00 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=8.73N · 初始状态 S1 工具(-0.007, 0.176, 0.161) q_init=[0.349, 0.943, -1.500, -1.014]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=40 time=10.00s obj=[0.023, 0.03, 0.19] · 判据: inZone=true onTable=true released=true speed=0.0002 dist=0.0123 gap=115.2/99.8mm"
+    },
+    {
+      "case": 23,
+      "group": "pick_interior",
+      "init": {
+        "x": -0.5893,
+        "y": 0.2139,
+        "z": -0.3623,
+        "band": 2
+      },
+      "ui_init_applied": {
+        "x": "-0.589",
+        "y": "0.214",
+        "z": "-0.362"
+      },
+      "layout": {
+        "obj": [
+          0.05,
+          0.1
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": false,
+      "result": "失败",
+      "dist_m": 0.102,
+      "obj_final": [
+        0.05,
+        0.03,
+        0.1
+      ],
+      "steps": "91 / 200",
+      "sim_time": "23.25 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.050, 0.100) · 放置区(0.030, 0.200) · F=8.07N · 初始状态 S2 工具(-0.589, 0.214, -0.362) q_init=[-1.937, 1.212, -1.788, -0.995]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务失败 · steps=91 time=23.25s obj=[0.05, 0.03, 0.1] · 判据: inZone=false onTable=true released=false speed=0 dist=0.102 gap=4/99.8mm"
+    },
+    {
+      "case": 24,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.4301,
+        "y": 0.2682,
+        "z": 0.2922,
+        "band": 3
+      },
+      "ui_init_applied": {
+        "x": "-0.430",
+        "y": "0.268",
+        "z": "0.292"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0196,
+      "obj_final": [
+        0.011,
+        0.03,
+        0.195
+      ],
+      "steps": "42 / 200",
+      "sim_time": "10.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=7.91N · 初始状态 S3 工具(-0.430, 0.268, 0.292) q_init=[1.502, 1.553, -2.013, -1.111]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务成功 · steps=42 time=10.50s obj=[0.011, 0.03, 0.195] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0194 gap=115.2/99.8mm"
+    },
+    {
+      "case": 25,
+      "group": "pick_interior",
+      "init": {
+        "x": -0.0682,
+        "y": 0.3095,
+        "z": -0.3936,
+        "band": 4
+      },
+      "ui_init_applied": {
+        "x": "-0.068",
+        "y": "0.309",
+        "z": "-0.394"
+      },
+      "layout": {
+        "obj": [
+          0.05,
+          0.1
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": false,
+      "result": "失败",
+      "dist_m": 0.102,
+      "obj_final": [
+        0.05,
+        0.03,
+        0.1
+      ],
+      "steps": "37 / 200",
+      "sim_time": "9.75 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.050, 0.100) · 放置区(0.030, 0.200) · F=7.33N · 初始状态 S4 工具(-0.068, 0.309, -0.394) q_init=[-0.801, 0.832, -0.870, -1.532]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务失败 · steps=37 time=9.75s obj=[0.05, 0.03, 0.1] · 判据: inZone=false onTable=true released=false speed=0 dist=0.102 gap=4/99.8mm"
+    },
+    {
+      "case": 26,
+      "group": "pick_interior",
+      "init": {
+        "x": -0.4511,
+        "y": 0.3654,
+        "z": 0.3025,
+        "band": 5
+      },
+      "ui_init_applied": {
+        "x": "-0.451",
+        "y": "0.365",
+        "z": "0.302"
+      },
+      "layout": {
+        "obj": [
+          0.05,
+          0.1
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0454,
+      "obj_final": [
+        0.075,
+        0.03,
+        0.206
+      ],
+      "steps": "87 / 200",
+      "sim_time": "21.75 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.050, 0.100) · 放置区(0.030, 0.200) · F=9.33N · 初始状态 S5 工具(-0.451, 0.365, 0.302) q_init=[1.574, 1.615, -1.755, -1.431]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=87 time=21.75s obj=[0.075, 0.03, 0.206] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0454 gap=115.4/99.8mm"
+    },
+    {
+      "case": 27,
+      "group": "move_standard",
+      "init": {
+        "x": -0.0101,
+        "y": 0.474,
+        "z": -0.0167,
+        "band": 6
+      },
+      "ui_init_applied": {
+        "x": "-0.010",
+        "y": "0.474",
+        "z": "-0.017"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": false,
+      "result": "失败",
+      "dist_m": 0.2,
+      "obj_final": [
+        0.03,
+        0.03,
+        0
+      ],
+      "steps": "81 / 200",
+      "sim_time": "20.75 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 推动红色立方体到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=8.41N · 初始状态 S6 工具(-0.010, 0.474, -0.017) q_init=[-0.039, 1.167, -0.877, -1.860]",
+      "end_log": "结束（模型1判定完成(done_prob≥0.5)）：任务失败 · steps=81 time=20.75s obj=[0.03, 0.03, 0] · 判据: inZone=false onTable=true released=true speed=0 dist=0.2 gap=107.7/99.8mm"
+    },
+    {
+      "case": 28,
+      "group": "pick_standard",
+      "init": {
+        "x": -0.2747,
+        "y": 0.5141,
+        "z": 0.1187,
+        "band": 7
+      },
+      "ui_init_applied": {
+        "x": "-0.275",
+        "y": "0.514",
+        "z": "0.119"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0136,
+      "obj_final": [
+        0.041,
+        0.03,
+        0.208
+      ],
+      "steps": "42 / 200",
+      "sim_time": "10.50 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=8.84N · 初始状态 S7 工具(-0.275, 0.514, 0.119) q_init=[0.597, 1.829, -1.461, -1.939]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=42 time=10.50s obj=[0.041, 0.03, 0.208] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0138 gap=115.2/99.8mm"
+    },
+    {
+      "case": 29,
+      "group": "move_standard",
+      "init": {
+        "x": -0.6858,
+        "y": 0.5899,
+        "z": 0.2614,
+        "band": 8
+      },
+      "ui_init_applied": {
+        "x": "-0.686",
+        "y": "0.590",
+        "z": "0.261"
+      },
+      "layout": {
+        "obj": [
+          0.03,
+          0
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0418,
+      "obj_final": [
+        0.058,
+        0.03,
+        0.169
+      ],
+      "steps": "41 / 200",
+      "sim_time": "10.25 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 推动红色立方体到桌面上指定的放置区 · 目标(0.030, 0.000) · 放置区(0.030, 0.200) · F=9.28N · 初始状态 S8 工具(-0.686, 0.590, 0.261) q_init=[2.306, 1.280, -0.627, -2.223]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=41 time=10.25s obj=[0.058, 0.03, 0.169] · 判据: inZone=true onTable=true released=true speed=0 dist=0.0416 gap=63.6/99.8mm"
+    },
+    {
+      "case": 30,
+      "group": "pick_interior",
+      "init": {
+        "x": -0.4626,
+        "y": 0.6293,
+        "z": 0.3243,
+        "band": 9
+      },
+      "ui_init_applied": {
+        "x": "-0.463",
+        "y": "0.629",
+        "z": "0.324"
+      },
+      "layout": {
+        "obj": [
+          0.05,
+          0.1
+        ],
+        "place": [
+          0.03,
+          0.2
+        ]
+      },
+      "ok": true,
+      "result": "成功",
+      "dist_m": 0.0262,
+      "obj_final": [
+        0.022,
+        0.03,
+        0.175
+      ],
+      "steps": "44 / 200",
+      "sim_time": "11.00 s",
+      "reset_log": "重置：[v8_pure_base_v10 宽姿态多样障碍物纯模型] 抓起红色立方体并放到桌面上指定的放置区 · 目标(0.050, 0.100) · 放置区(0.030, 0.200) · F=8.77N · 初始状态 S9 工具(-0.463, 0.629, 0.324) q_init=[1.611, 1.244, -0.409, -2.405]",
+      "end_log": "结束（物理成功判据确认(稳定0.3s)）：任务成功 · steps=44 time=11.00s obj=[0.022, 0.03, 0.175] · 判据: inZone=true onTable=true released=true speed=0 dist=0.026 gap=115.4/99.8mm"
+    }
+  ]
+}

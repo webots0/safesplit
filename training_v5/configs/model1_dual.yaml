@@ -1,0 +1,43 @@
+# v5 双视角模型 1（dataset_v5 500 条 · 全桌面可达范围 · L_MAX=160 · cam0+cam1）
+seed: 42
+data:
+  data_dir: dataset_v5
+  num_workers: 1
+  batch_size: 16
+  grad_accum: 1
+  augment: true
+  frame_stride: 1
+  l_max: 160
+model1:
+  use_spatial_pos: true
+  num_views: 2
+  l_max: 160
+  d_model: 256
+  d_hist: 128
+  dropout: 0.1
+  hist_dropout: 0.15
+  enc_channels: [16, 32, 64, 128]
+  n_heads: 4
+  temporal_layers: 2
+  fusion_hidden: 512
+  decoder_layers: 2
+train:
+  epochs: 4
+  freeze_backbone_epochs: 0
+  lr: 0.0004
+  lr_backbone: 0.0004
+  resume_lr: 0.00025
+  weight_decay: 0.02
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  early_stop_patience: 3
+  init_from: training_v4/outputs/model1/best.pt
+  amp: true
+  val_every: 1
+  output_dir: training_v5/outputs/model1_dual
+loss:
+  safety: 1.0
+  threshold: 0.5
+  gate_aux: 0.3
+  bbox: 1.0
+  done: 0.5

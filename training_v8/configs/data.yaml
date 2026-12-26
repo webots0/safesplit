@@ -1,0 +1,15 @@
+data_dir: dataset_v8
+num_frames: 12
+image_size: 128
+num_views: 1
+view_ids: [cam0]
+bbox_view: cam0
+l_max: 160
+horizon: 12
+state_dim: 43
+action_dim: 9
+safety_dim: 5
+num_instructions: 10
+gate_threshold: 0.95
+train_ratio: 0.8
+split: 800 train / 100 val / 100 test

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模型闭环测试台 · SafeSplit</title>
+  <link rel="stylesheet" href="css/model-test.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><i></i></div>
+      <div>
+        <h1>ROBO POLICY TESTBENCH</h1>
+        <p id="subtitle">模型 1 风险预测 → 门控 → 模型 2 动作块 → 机械臂闭环执行</p>
+      </div>
+    </div>
+    <div class="topbar-badges">
+      <span class="badge cyan" id="deviceBadge">device: -</span>
+      <span class="badge gate" id="gateThBadge">GATE: 任一执行器列均值 &lt; 0.95 → 调用模型 2</span>
+      <span class="badge" id="inferBadge">推理: -</span>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="layout">
+      <!-- 左侧：指令与运行控制 -->
+      <aside class="col-left">
+        <section class="panel">
+          <div class="panel-title">测试任务 <span>CONTROL</span></div>
+          <label class="field-label">模型版本 / 权重</label>
+          <select id="versionSel" class="select"></select>
+          <div class="instr-preview" id="versionPreview">-</div>
+          <label class="field-label" style="margin-top:10px">指令（10 条固定指令）</label>
+          <select id="instrSel" class="select"></select>
+          <div class="instr-preview" id="instrPreview">-</div>
+          <label class="chk-row"><input type="checkbox" id="randomChk"> 随机初始位置（模型见过范围）</label>
+          <div class="btn-row">
+            <button id="btnStart" class="btn primary">▶ 开始测试</button>
+            <button id="btnStep" class="btn">单步决策</button>
+            <button id="btnReset" class="btn">重置</button>
+          </div>
+          <button id="btnRetryFail" class="btn" style="margin-top:6px; width:100%;" disabled title="任务执行失败后，以当前机械臂/物体状态作为初始状态重新开始一次全新执行（其余状态全部清零，从 Model1A 抓取阶段开始）">↻ 失败后从当前状态继续执行</button>
+          <div class="field-row">
+            <span>步间延迟</span>
+            <select id="speedSel" class="select small">
+              <option value="600">慢速 0.6s</option>
+              <option value="250" selected>正常 0.25s</option>
+              <option value="100">快速 0.1s</option>
+              <option value="0">连续运行</option>
+            </select>
+          </div>
+          <div class="hint" id="runHint">点击“开始测试”，页面每个决策步渲染固定相机 128×128 图像发送给本地后端，模型 1 输出安全矩阵/目标框/完成概率，门控决定保持或调用模型 2 输出动作块，前端按 4Hz 执行 0.25s 物理仿真。</div>
+        </section>
+
+        <section class="panel" id="layoutPanel" style="display:none">
+          <div class="panel-title"><span id="layoutPanelTitle">场景布局</span> <span>MANUAL</span></div>
+          <label class="field-label">目标物体初始位置 (m)</label>
+          <div class="layout-grid">
+            <label><span>x</span><input id="manualObjX" type="number" step="0.005" min="-0.02" max="0.10" value="0.03"></label>
+            <label><span>z</span><input id="manualObjZ" type="number" step="0.005" min="-0.08" max="0.07" value="0"></label>
+          </div>
+          <label class="field-label" style="margin-top:8px">放置区位置 (m)</label>
+          <div class="layout-grid">
+            <label><span>x</span><input id="manualPlaceX" type="number" step="0.005" min="-0.02" max="0.10" value="0.03"></label>
+            <label><span>z</span><input id="manualPlaceZ" type="number" step="0.005" min="0.16" max="0.27" value="0.20"></label>
+          </div>
+          <div class="btn-row">
+            <button id="btnApplyLayout" class="btn primary">应用位置</button>
+            <button id="btnRandomV2" class="btn">随机布局</button>
+          </div>
+          <div class="hint" id="layoutHint">新版本支持手动设置目标物体与放置区位置：修改数值后点击“应用位置”（或失焦）重新初始化；障碍物和干扰物每次重置会在桌面自动随机摆放且避开目标/放置区。勾选“随机初始位置”时目标位置按当前版本范围随机。</div>
+
+          <div style="border-top:1px dashed rgba(255,255,255,0.08); margin-top:10px; padding-top:9px;">
+            <div class="panel-title" style="margin-bottom:6px;">路径阻挡障碍物 <span>CUSTOM OBSTACLE</span></div>
+            <label class="chk-row" style="margin-top:0"><input type="checkbox" id="customObstacleChk"> 启用自定义障碍物（放在桌面，用于路径阻挡测试）</label>
+            <label class="field-label" style="margin-top:7px">障碍物中心位置 (m)</label>
+            <div class="layout-grid">
+              <label><span>x</span><input id="customObsX" type="number" step="0.005" min="-0.90" max="0.55" value="0.03"></label>
+              <label><span>z</span><input id="customObsZ" type="number" step="0.005" min="-0.42" max="0.42" value="0.10"></label>
+            </div>
+            <label class="field-label" style="margin-top:6px">障碍物尺寸 (m)：宽 X × 长 Z × 高 Y</label>
+            <div class="layout-grid layout-grid-3">
+              <label><span>宽</span><input id="customObsW" type="number" step="0.005" min="0.01" max="0.80" value="0.16"></label>
+              <label><span>长</span><input id="customObsD" type="number" step="0.005" min="0.01" max="0.50" value="0.05"></label>
+              <label><span>高</span><input id="customObsH" type="number" step="0.005" min="0.01" max="0.35" value="0.18"></label>
+            </div>
+            <div class="btn-row">
+              <button id="btnApplyObstacle" class="btn primary">应用障碍物</button>
+              <button id="btnBlockPreset" class="btn">放置路径阻挡障碍</button>
+            </div>
+            <div class="hint" id="obstacleHint">启用后可自由设置障碍物位置与尺寸，点击“应用障碍物”重新初始化场景。点击“放置路径阻挡障碍”会自动把障碍物放在当前目标物体与放置区连线的中点，默认 0.16×0.05×0.18 m。障碍物属于桌面静态物体；当前物理引擎不包含机械臂-障碍物刚体碰撞，页面会额外用 AABB 近似检测末端/物体是否穿过障碍物（仅评估，不改变动力学）。</div>
+          </div>
+        </section>
+
+        <section class="panel" id="initStatePanel" style="display:none">
+          <div class="panel-title">机械臂初始状态 <span>INIT STATE</span></div>
+          <label class="field-label">初始状态分区（x 5 档 × y 高度 2 档 = S0–S9）</label>
+          <select id="initPartitionSel" class="select"></select>
+          <div class="instr-preview" id="initPartitionPreview">-</div>
+          <label class="chk-row" style="margin-top:8px"><input type="checkbox" id="randomInitChk" checked> 随机初始状态（所选分区内 x/y/z 连续随机）</label>
+          <label class="field-label" style="margin-top:6px">初始末端工具位姿 (m)</label>
+          <div class="layout-grid layout-grid-3">
+            <label><span>x</span><input id="manualInitX" type="number" step="0.005" min="-0.28" max="-0.06" value="-0.17"></label>
+            <label><span>y</span><input id="manualInitY" type="number" step="0.005" min="0.24" max="0.40" value="0.32"></label>
+            <label><span>z</span><input id="manualInitZ" type="number" step="0.005" min="-0.148" max="0.148" value="0"></label>
+          </div>
+          <div class="btn-row">
+            <button id="btnApplyInit" class="btn primary">应用初始状态</button>
+            <button id="btnRandomInit" class="btn">随机初始状态</button>
+          </div>
+          <div class="hint" id="initStateHint">v3 数据集的机械臂初始状态由末端工具位姿 (x,y,z) 经逆运动学 solveIK 得到竖直向下夹爪的初始关节角 q_init（初始速度 qd=0）。每个分区内 x/y/z 连续随机；可手动输入位姿或按分区随机采样。</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">运行状态 <span>STATUS</span></div>
+          <div class="kpi-grid">
+            <div class="kpi"><span>决策步</span><b id="kpiStep">0 / 80</b></div>
+            <div class="kpi"><span>仿真时间</span><b id="kpiTime">0.00 s</b></div>
+            <div class="kpi"><span>任务类型</span><b id="kpiTask">-</b></div>
+            <div class="kpi"><span>估计阶段</span><b id="kpiPhase">-</b></div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><span>模型1门控</span><b id="kpiGate" class="ok">-</b></div>
+            <div class="kpi"><span>完成概率</span><b id="kpiDone">-</b></div>
+            <div class="kpi"><span>任务结果</span><b id="kpiResult">-</b></div>
+            <div class="kpi"><span>后端耗时</span><b id="kpiInfer">-</b></div>
+          </div>
+          <div class="kv-line"><span>目标物体位置 (x,y,z)</span><b id="kpiObj">-</b></div>
+          <div class="kv-line"><span>末端工具位置 (x,y,z)</span><b id="kpiTool">-</b></div>
+          <div class="kv-line"><span>夹爪 gap / 力传感器</span><b id="kpiGrip">-</b></div>
+          <div class="kv-line"><span>自定义障碍碰撞（评估）</span><b id="kpiObs">未启用</b></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">模型信息 <span>MODELS</span></div>
+          <div id="modelInfo" class="model-info">加载中…</div>
+        </section>
+      </aside>
+
+      <!-- 中间：固定相机画面 + 执行日志 -->
+      <main class="col-center">
+        <section class="panel">
+          <div class="panel-title">相机画面 <span>FIXED CAMERA · 3D VIEW</span></div>
+          <div class="view-toggle">
+            <button id="btnViewFixed" class="view-btn active">固定相机（模型输入）</button>
+            <button id="btnView3D" class="view-btn">3D 视角（可旋转）</button>
+          </div>
+          <div class="cam-dual" id="camDual">
+            <div class="cam-col">
+              <div class="cam-wrap" id="camWrap">
+                <canvas id="camCanvas" width="128" height="128"></canvas>
+                <canvas id="overlayCanvas" width="512" height="512"></canvas>
+                <div class="cam-tag" id="camTag">frame -</div>
+              </div>
+              <div class="cam-sub" id="camSub0" style="display:none">cam0 · 主固定相机（模型 1 单 box 输出坐标系）</div>
+            </div>
+            <div class="cam-col" id="camCol1" style="display:none">
+              <div class="cam-wrap" id="camWrap1">
+                <canvas id="camCanvas1" width="128" height="128"></canvas>
+                <div class="cam-tag" id="camTag1">cam1 · 固定相机 128×128</div>
+              </div>
+              <div class="cam-sub">cam1 · 辅助固定相机（仅作为模型 1 额外视觉输入）</div>
+            </div>
+          </div>
+          <div class="cam-controls">
+            <label><input type="checkbox" id="toggleBbox" checked> 目标 2D 框（模型1输出，cam0）</label>
+            <label><input type="checkbox" id="toggleEE" checked> 末端 2D 投影</label>
+          </div>
+          <div class="hint" id="camHint">画面即模型输入图像（默认 128×128；v6 为 256×256）；叠加层显示模型 1 预测的 2D 目标框与机械臂末端投影（单 box 固定在 cam0 坐标系）。切换到 3D 视角后可用鼠标拖拽旋转、右键/Shift 拖拽平移、滚轮缩放。</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">执行日志 <span>TRACE</span></div>
+          <div id="logList" class="log-list"></div>
+        </section>
+      </main>
+
+      <!-- 右侧：模型1 / 模型2 输出 -->
+      <aside class="col-right">
+        <section class="panel">
+          <div class="panel-title">模型 1 输出 <span>MODEL 1</span></div>
+          <div class="sub-label">安全系数矩阵 <b>12 × 5</b> ∈ [-1,1]（越接近 +1 越安全）</div>
+          <div id="safetyHeat" class="safety-heat"></div>
+          <div class="sub-label">执行器 12 步列均值（门控依据）</div>
+          <div id="actMeans" class="act-means"></div>
+          <div id="gateBox" class="gate-box terminal">等待运行…</div>
+          <div class="mini-grid">
+            <div class="mini-card">
+              <span>预测 2D 目标框 [x1,y1,x2,y2]</span>
+              <b id="bboxText">-</b>
+            </div>
+            <div class="mini-card">
+              <span>完成概率 sigmoid(done_logit)</span>
+              <b id="doneText">-</b>
+              <div class="done-bar"><i id="doneBar"></i></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">模型 2 输出 <span>MODEL 2</span></div>
+          <div class="sub-label">当前执行动作（action_chunk 第 1 步）</div>
+          <div id="actionBox" class="action-box">未调用模型 2（保持并延续上一动作）</div>
+          <div class="sub-label">夹爪模式概率 (open / close / force)</div>
+          <div id="modeProbs" class="mode-probs">-</div>
+          <div class="sub-label">action_chunk 12 步预览</div>
+          <div id="chunkTable" class="chunk-table"></div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      Robo Grasp Lab · Model Testbench · Model1 (SafetyWorldModel) + Gate(any actuator mean &lt; 0.95) + Model2 (ActionChunkPolicy) · 4Hz 闭环控制
+    </footer>
+  </div>
+
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/robot.js"></script>
+  <script src="js/model_test_app.js"></script>
+</body>
+</html>

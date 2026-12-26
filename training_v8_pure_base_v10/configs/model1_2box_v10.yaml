@@ -1,0 +1,57 @@
+# v10：在 v8_pure_base_full1000 模型1 权重基础上，用 dataset_v10_obstacle_pose 继续训练双框模型1
+seed: 43
+data:
+  data_dir: dataset_v10_obstacle_pose
+  labels_dir: dataset_v10_phase
+  subset_file: dataset_v10_obstacle_pose/metadata/splits.json
+  num_workers: 0
+  batch_size: 16
+  grad_accum: 1
+  augment: true
+  frame_stride: 1
+  image_size: 128
+  l_max: 160
+  frame_cache_dir: training_v8_pure_base_v10/cache
+model1:
+  two_box: true
+  use_spatial_pos: true
+  num_views: 1
+  l_max: 160
+  d_model: 256
+  d_hist: 128
+  dropout: 0.1
+  hist_dropout: 0.15
+  enc_channels: [16, 32, 64, 128]
+  n_heads: 4
+  temporal_layers: 2
+  fusion_hidden: 512
+  decoder_layers: 2
+train:
+  epochs: 20
+  freeze_backbone_epochs: 0
+  lr: 0.00005
+  lr_backbone: 0.000025
+  weight_decay: 0.02
+  warmup_ratio: 0.05
+  grad_clip: 1.0
+  early_stop_patience: 99
+  init_from: training_v8_pure_base_full1000/outputs/model1_2box_rest500/best.pt
+  amp: true
+  output_dir: training_v8_pure_base_v10/outputs/model1_2box_v10
+loss:
+  safety: 1.0
+  threshold: 0.4
+  gate: 0.15
+  bbox: 1.0
+  bbox_place: 1.0
+  done: 0.5
+  tau_thr: 0.005
+  tau_gate: 0.005
+  gate_target: soft
+  bbox_beta: 0.05
+  bbox_vis_min: 0.2
+  bbox_vis_power: 1.0
+  done_label_smoothing: 0.0
+  decay_start_frac: 0.6
+  threshold_min_weight: 0.2
+  gate_min_weight: 0.03

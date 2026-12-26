@@ -1,0 +1,45 @@
+{
+  "version": "v9-phase-split-1.0",
+  "source_dataset": "dataset_v8",
+  "a_tail_steps": 12,
+  "place_zone_projection": {
+    "center": "meta.place_zone.x, meta.place_zone.z",
+    "y_m": 0.0012,
+    "radius_m": 0.055,
+    "samples": 32,
+    "camera_model": "cam0 fixed position [-0.18,2.05,0], FOV 50°, 128×128, per-frame quaternion arrays.camera_quaternion",
+    "bbox_format": "xyxy normalized [0,1], clipped to image; valid=1 if intersects image and w,h >= 0.005",
+    "visible_definition": "fraction of 32 place-circle points projected inside image [0,1] (no occlusion raycast offline); valid frames only"
+  },
+  "phase_boundary": {
+    "rule": "FORCE_RAMP 之后第一次进入 LIFT (pick) 或 TRANSPORT (move) 的帧 = f_grasp_done",
+    "phase_id": {
+      "0": "grasp 抓取阶段",
+      "1": "place 搬运/放置阶段",
+      "-1": "pre-roll"
+    },
+    "examples": {
+      "move": "OPEN -> MOVE_ABOVE -> DESCEND -> CLOSE -> FORCE_RAMP -> [f_grasp_done at TRANSPORT]",
+      "pick": "OPEN -> MOVE_ABOVE -> DESCEND -> CLOSE -> FORCE_RAMP -> [f_grasp_done at LIFT] -> TRANSPORT -> LOWER -> RELEASE ..."
+    }
+  },
+  "model1a": {
+    "name": "Model1A (grasp)",
+    "frame_mask": "phase_a_train=1: task_start_frame .. min(N-1, f_grasp_done + a_tail_steps)",
+    "bbox": "bbox_grasp / bbox_grasp_valid / bbox_grasp_visible（沿用 dataset_v8 arrays.bbox，目标物体框）",
+    "done_label": "grasp_done_now（0 before f_grasp_done, 1 from f_grasp_done；用于子任务完成概率）",
+    "safety_label": "沿用 dataset_v8 arrays.safety_target / safety_mask",
+    "action_history": "从 task_start_frame 到当前帧之前全部动作（未调用模型2的步填0且不跳过，l_max=160）"
+  },
+  "model1b": {
+    "name": "Model1B (place)",
+    "frame_mask": "phase_b_train=1: f_grasp_done .. N-1（含 LIFT/TRANSPORT/LOWER/RELEASE/RETRACT/HOME/DONE tail）",
+    "bbox": "bbox_place / bbox_place_valid / bbox_place_visible（放置区 2D 框）",
+    "done_label": "task_done_now（沿用 dataset_v8 arrays.done_now，整体任务完成）",
+    "safety_label": "沿用 dataset_v8 arrays.safety_target / safety_mask",
+    "action_history": "从 task_start_frame 到当前帧之前全部动作（不因阶段切换重置，l_max=160）"
+  },
+  "switching": {
+    "suggestion": "部署时初始使用 Model1A；满足外部抓取判据（夹爪闭合+力/接触+稳定夹持）或 Model1A grasp_done 概率连续达标后切换到 Model1B；Model1B done_prob 判定整体完成。"
+  }
+}

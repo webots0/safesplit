@@ -1,0 +1,72 @@
+[
+  {
+    "id": 0,
+    "task": "move",
+    "target_id": 0,
+    "object": "红色立方体",
+    "text": "推动红色立方体到桌面上指定的放置区"
+  },
+  {
+    "id": 1,
+    "task": "pick",
+    "target_id": 0,
+    "object": "红色立方体",
+    "text": "抓起红色立方体并放到桌面上指定的放置区"
+  },
+  {
+    "id": 2,
+    "task": "move",
+    "target_id": 1,
+    "object": "蓝色圆柱体",
+    "text": "推动蓝色圆柱体到桌面上指定的放置区"
+  },
+  {
+    "id": 3,
+    "task": "pick",
+    "target_id": 1,
+    "object": "蓝色圆柱体",
+    "text": "抓起蓝色圆柱体并放到桌面上指定的放置区"
+  },
+  {
+    "id": 4,
+    "task": "move",
+    "target_id": 2,
+    "object": "黄色长方体",
+    "text": "推动黄色长方体到桌面上指定的放置区"
+  },
+  {
+    "id": 5,
+    "task": "pick",
+    "target_id": 2,
+    "object": "黄色长方体",
+    "text": "抓起黄色长方体并放到桌面上指定的放置区"
+  },
+  {
+    "id": 6,
+    "task": "move",
+    "target_id": 3,
+    "object": "绿色高盒",
+    "text": "推动绿色高盒到桌面上指定的放置区"
+  },
+  {
+    "id": 7,
+    "task": "pick",
+    "target_id": 3,
+    "object": "绿色高盒",
+    "text": "抓起绿色高盒并放到桌面上指定的放置区"
+  },
+  {
+    "id": 8,
+    "task": "move",
+    "target_id": 4,
+    "object": "紫色扁圆柱",
+    "text": "推动紫色扁圆柱到桌面上指定的放置区"
+  },
+  {
+    "id": 9,
+    "task": "pick",
+    "target_id": 4,
+    "object": "紫色扁圆柱",
+    "text": "抓起紫色扁圆柱并放到桌面上指定的放置区"
+  }
+]

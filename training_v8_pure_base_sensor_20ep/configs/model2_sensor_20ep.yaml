@@ -1,0 +1,46 @@
+# v8_pure_base_sensor_20ep：22 维真实可获取状态版本，抓取/搬运分支各训练 20 epochs 并保存最优
+seed: 42
+data:
+  data_dir: dataset_v8
+  subset_file: training_v8_ft500/subset_500.json
+  labels_dir: dataset_v9_phase
+  batch_size: 256
+  mix_prob: 0.5
+  noise_bbox: 0.005
+  aug_prob: 0.5
+  synth_per_sample: 5
+  max_step_above: 0.06
+  max_step_descend: 0.035
+  gain: 0.75
+model2:
+  horizon: 2
+  bbox_dim: 8
+  state_dim: 22
+  d_model: 128
+  n_heads: 4
+  dropout: 0.1
+  state_layers: 2
+  safety_layers: 1
+  fusion_layers: 2
+  decoder_layers: 2
+  ffn: 512
+  transport_hidden: 256
+  grasp_hidden: 256
+  use_base_branch_sensor: true
+train:
+  epochs_grasp: 20
+  epochs_transport: 20
+  lr: 0.001
+  weight_decay: 0.0001
+  output_dir: training_v8_pure_base_sensor_20ep/outputs/model2_pure_base_sensor_20ep
+  base_ckpt: training_v8_pure_base/outputs/model2_pure_base/best_pred.pt
+  transport_ckpt: training_v8_pure/outputs/model2_pure/best_pred.pt
+  pred_cache_dir: training_v8_2box/outputs/model1_preds_500
+loss:
+  dq: 1.0
+  mode: 1.0
+  gap: 0.8
+  force: 0.5
+  label_smoothing: 0.02
+  force_scale: 4.0
+  force_weight_nonforce: 0.2

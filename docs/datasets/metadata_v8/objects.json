@@ -1,0 +1,129 @@
+{
+  "target_types": [
+    {
+      "id": 0,
+      "name": "红色立方体",
+      "physics": "cube",
+      "kind": "box",
+      "size": [
+        0.06,
+        0.06,
+        0.06
+      ],
+      "color": 15222058,
+      "mass": 0.35
+    },
+    {
+      "id": 1,
+      "name": "蓝色圆柱体",
+      "physics": "cylinder",
+      "kind": "cylinder",
+      "radius": 0.03,
+      "height": 0.09,
+      "color": 3114728,
+      "mass": 0.45
+    },
+    {
+      "id": 2,
+      "name": "黄色长方体",
+      "physics": "yellow_box",
+      "kind": "box",
+      "size": [
+        0.07,
+        0.045,
+        0.045
+      ],
+      "color": 15250986,
+      "mass": 0.4
+    },
+    {
+      "id": 3,
+      "name": "绿色高盒",
+      "physics": "green_box",
+      "kind": "box",
+      "size": [
+        0.04,
+        0.09,
+        0.04
+      ],
+      "color": 3126378,
+      "mass": 0.3
+    },
+    {
+      "id": 4,
+      "name": "紫色扁圆柱",
+      "physics": "purple_cylinder",
+      "kind": "cylinder",
+      "radius": 0.035,
+      "height": 0.04,
+      "color": 9133302,
+      "mass": 0.5
+    }
+  ],
+  "obstacle_types": [
+    {
+      "id": "O0",
+      "name": "方块障碍",
+      "kind": "box",
+      "bound": 0.043
+    },
+    {
+      "id": "O1",
+      "name": "圆柱罐",
+      "kind": "cylinder",
+      "bound": 0.048
+    },
+    {
+      "id": "O2",
+      "name": "细高柱",
+      "kind": "cylinder",
+      "bound": 0.066
+    },
+    {
+      "id": "O3",
+      "name": "薄挡板",
+      "kind": "box",
+      "bound": 0.07
+    },
+    {
+      "id": "O4",
+      "name": "低矮长条",
+      "kind": "box",
+      "bound": 0.067
+    }
+  ],
+  "distractors": [
+    {
+      "id": "D0",
+      "name": "蓝色圆柱体",
+      "kind": "cylinder",
+      "pos": [
+        0.0136,
+        0,
+        -0.0638
+      ],
+      "radius": 0.03,
+      "height": 0.09,
+      "color": 3114728,
+      "bound": 0.045
+    },
+    {
+      "id": "D1",
+      "name": "黄色长方体",
+      "kind": "box",
+      "pos": [
+        0.1172,
+        0,
+        0.1143
+      ],
+      "size": [
+        0.07,
+        0.045,
+        0.045
+      ],
+      "color": 15250986,
+      "bound": 0.042
+    }
+  ],
+  "note": "每条 Episode 目标物体由 instruction_id 决定；若目标与干扰物外观重名（蓝色圆柱体/黄色长方体），该 Episode 隐藏对应干扰物避免目标歧义。"
+}

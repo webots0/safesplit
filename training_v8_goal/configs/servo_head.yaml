@@ -1,0 +1,19 @@
+# v8_goal 模型2 = v8_2box 基础策略(horizon=2) + TRANSPORT 阶段目标伺服分支 servo_head
+# base 权重：training_v8_2box/outputs/model2_2box/best_pred.pt（冻结）
+# 数据：dataset_v8 500 子集 train 400 / val 50 / test 50；目标位置取每 episode meta.place_zone
+seed: 42
+horizon: 2
+goal_dim: 3
+max_step: 0.04
+servo_hidden: 128
+data:
+  data_dir: dataset_v8
+  subset_file: training_v8_ft500/subset_500.json
+  goal_noise_m: 0.006   # 训练时给目标点加小噪声，匹配模型1预测放置框的~5mm误差
+train:
+  base_ckpt: training_v8_2box/outputs/model2_2box/best_pred.pt
+  epochs: 40
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 512
+  output_dir: training_v8_goal/outputs/model2_goal
