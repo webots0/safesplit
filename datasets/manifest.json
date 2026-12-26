@@ -1,0 +1,63 @@
+{
+  "project": "SafeSplit",
+  "release": "v0.1.0",
+  "base_url": "https://github.com/webots0/safesplit/releases/download/v0.1.0/",
+  "license": "MIT",
+  "datasets": [
+    {
+      "name": "safesplit_dataset_v8.zip",
+      "bundle_id": "v8",
+      "models": [
+        "v8_pure_base",
+        "v8_pure_base_full1000",
+        "v8_vla_sensor_nohist_20ep_rest500"
+      ],
+      "contains": [
+        "dataset_v8",
+        "dataset_v9_phase"
+      ],
+      "episodes": 1000,
+      "split": {
+        "train": 800,
+        "val": 100,
+        "test": 100
+      },
+      "frames_total": 87875,
+      "task_decision_steps_total": 76875,
+      "size_bytes": 1717373002,
+      "sha256": "51e12dbf882f666111ceb4804f7ab9b86d1be8dd99a2fa644a561bba3d2f8bc5",
+      "generated_by": [
+        "tools/capture_v8_dataset.js",
+        "tools/capture_v8_extra_dataset.js",
+        "tools/finalize_dataset_v8.js",
+        "tools/build_dataset_v9_phase.js"
+      ]
+    },
+    {
+      "name": "safesplit_dataset_v10.zip",
+      "bundle_id": "v10",
+      "models": [
+        "v8_pure_base_v10"
+      ],
+      "contains": [
+        "dataset_v10_obstacle_pose",
+        "dataset_v10_phase"
+      ],
+      "episodes": 500,
+      "split": {
+        "train": 400,
+        "val": 50,
+        "test": 50
+      },
+      "frames_total": 45402,
+      "task_decision_steps_total": 39902,
+      "size_bytes": 892603599,
+      "sha256": "1a483545f9f88c5535d6ba6099825d3c161dd910480212694a62b9f28bbeff43",
+      "generated_by": [
+        "tools/capture_v10_dataset.js",
+        "tools/finalize_dataset_v10.js",
+        "tools/build_dataset_v10_phase.js"
+      ]
+    }
+  ]
+}

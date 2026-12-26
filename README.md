@@ -35,8 +35,12 @@
 >   [v0.1.0](https://github.com/webots0/safesplit/releases/tag/v0.1.0)（MIT，7 个核心权重约
 >   246 MiB），可用 `python scripts/download_weights.py --set v10` 下载并校验 SHA256；
 >   详细清单见 `weights/README.md` 和 `weights/manifest.json`。
-> - **数据集**：**尚未上传**到 GitHub（完整图像数据集为数 GB，可按 `docs/datasets.md` 使用
->   `tools/` 在本地生成）。仅下载权重而没有 `dataset_*` 目录时，测试网页的版本列表为空。
+> - **数据集**：**已开源并上传**到同一公开 Release（MIT），按模型路线提供两组数据包：
+>   `safesplit_dataset_v8.zip`（v8 系列模型：`dataset_v8` + `dataset_v9_phase`，1000 episodes，
+>   1637.8 MiB）和 `safesplit_dataset_v10.zip`（v10 模型：`dataset_v10_obstacle_pose` +
+>   `dataset_v10_phase`，500 episodes，851.3 MiB）。可用
+>   `python scripts/download_datasets.py --set v8|v10|all` 下载并校验 SHA256；
+>   生成流程与字段说明见 `datasets/README.md` 和 `docs/datasets.md`。
 
 ### 与普通 VLA 的效果对比（本项目实测）
 
@@ -271,9 +275,12 @@ placing** with a 4-DOF arm and a parallel gripper, positioned as a safer and mor
 >   [v0.1.0](https://github.com/webots0/safesplit/releases/tag/v0.1.0) (MIT; 7 core checkpoints,
 >   ~246 MiB). Download and verify with `python scripts/download_weights.py --set v10`; see
 >   `weights/README.md` and `weights/manifest.json`.
-> - **Datasets**: **not uploaded yet**. Full image datasets are multi-GB and can be reproduced
->   locally with `tools/` as described in `docs/datasets.md`. With weights alone and no `dataset_*`
->   directory, the testbench version list stays empty.
+> - **Datasets**: **open-sourced and uploaded** to the same public Release (MIT), one bundle per
+>   model family: `safesplit_dataset_v8.zip` (v8 model family: `dataset_v8` + `dataset_v9_phase`,
+>   1000 episodes, 1637.8 MiB) and `safesplit_dataset_v10.zip` (v10 model:
+>   `dataset_v10_obstacle_pose` + `dataset_v10_phase`, 500 episodes, 851.3 MiB). Download and
+>   verify with `python scripts/download_datasets.py --set v8|v10|all`; generation details are in
+>   `datasets/README.md` and `docs/datasets.md`.
 
 ### Comparison with a Standard VLA (Measured in This Project)
 
@@ -573,13 +580,13 @@ python server/infer_server.py --port 7860
 
 Open <http://127.0.0.1:7860/model-test.html>.
 
-> **Source-only checkout behavior:** datasets are not tracked by Git. Core model weights are
-> published as public [GitHub Release v0.1.0](https://github.com/webots0/safesplit/releases/tag/v0.1.0)
-> assets and can be placed with `python scripts/download_weights.py --set v10` (or `full1000`,
-> `vla`, `all`). The server still loads a version only when its dataset directory exists under the
-> project root and skips missing versions, so without local datasets the UI opens with an empty
-> version list until you add/generate data. See `weights/README.md`, `docs/datasets.md` and
-> `docs/checkpoints.md`.
+> **Quick asset setup:** datasets and weights are large, so they are distributed as public
+> [GitHub Release v0.1.0](https://github.com/webots0/safesplit/releases/tag/v0.1.0) assets rather
+> than committed to Git. Download weights with `python scripts/download_weights.py --set v10` (or
+> `full1000`, `vla`, `all`) and datasets with `python scripts/download_datasets.py --set v10`
+> (or `v8`, `all`). The server enables a version only when both its checkpoint and dataset
+> directory exist under the project root; otherwise it skips that version. See `weights/README.md`,
+> `datasets/README.md`, `docs/datasets.md` and `docs/checkpoints.md`.
 
 ### 4. Run a quick test (after assets are installed)
 
@@ -603,11 +610,10 @@ specified by `OUT_FILE` or the default under `test/`.
 
 ## Data and model setup
 
-The full project uses browser-captured image datasets and PyTorch checkpoints. Datasets are
-excluded from Git because 500–1000 episodes of 128×128 PNG frames are several GB, and users may
-want to generate their own scenes/objects/instructions. Core model weights are not committed to
-Git either, but are published as public assets of the
-[v0.1.0 Release](https://github.com/webots0/safesplit/releases/tag/v0.1.0).
+The full project uses browser-captured image datasets and PyTorch checkpoints. Both are excluded
+from Git because datasets alone are multi-GB and checkpoints are tens of MB each; core assets are
+published publicly in the [v0.1.0 Release](https://github.com/webots0/safesplit/releases/tag/v0.1.0)
+under MIT. Users can also regenerate scenes/data with the provided `tools/`.
 
 ### Download model weights
 
@@ -621,7 +627,20 @@ python scripts/download_weights.py --set all
 
 Assets, target paths and SHA256 checksums are documented in
 [`weights/README.md`](weights/README.md) and [`weights/manifest.json`](weights/manifest.json).
-Dataset directories are still needed for `server/infer_server.py` to enable a version.
+
+### Download datasets (one bundle per model family)
+
+```bash
+python scripts/download_datasets.py --list
+python scripts/download_datasets.py --set v8    # v8 model family: dataset_v8 + dataset_v9_phase
+python scripts/download_datasets.py --set v10   # v10 model: dataset_v10_obstacle_pose + dataset_v10_phase
+python scripts/download_datasets.py --set all
+```
+
+Dataset bundles verify SHA256 and extract `dataset_*` directories into the repository root. Details
+and generation workflow are in [`datasets/README.md`](datasets/README.md),
+[`datasets/manifest.json`](datasets/manifest.json) and [`docs/datasets.md`](docs/datasets.md).
+`server/infer_server.py` needs both the dataset directory and checkpoint to enable a version.
 
 ### Generate a dataset
 

@@ -16,8 +16,9 @@ python scripts/download_weights.py --set all
 Each asset is placed at the exact path expected by `server/infer_server.py` and verified by
 SHA256. `server/infer_server.py` scans the version registry in the source and loads any version
 whose dataset directory and checkpoint files exist at the expected relative paths; missing versions
-are skipped with a log line. Datasets are still not included in Git — see
-[`datasets.md`](datasets.md).
+are skipped with a log line. Matching dataset bundles are published in the same Release and can be
+installed with `python scripts/download_datasets.py --set v8|v10|all` — see
+[`../datasets/README.md`](../datasets/README.md) and [`datasets.md`](datasets.md).
 
 ## Selected versions and expected paths
 

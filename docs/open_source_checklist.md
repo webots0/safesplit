@@ -15,11 +15,13 @@
 
 ## Not included (intentional)
 
-- Full image datasets (`dataset_v0`, `dataset_v8`, `dataset_v9_phase`,
-  `dataset_v10_obstacle_pose`, `dataset_v10_phase`) — multi-GB; regenerate with `tools/`.
+- Full image datasets are not committed to Git, but the two core bundles are published as assets
+  of the public [v0.1.0 Release](https://github.com/webots0/safesplit/releases/tag/v0.1.0):
+  `safesplit_dataset_v8.zip` (`dataset_v8` + `dataset_v9_phase`) and
+  `safesplit_dataset_v10.zip` (`dataset_v10_obstacle_pose` + `dataset_v10_phase`); see
+  `datasets/README.md` and `scripts/download_datasets.py`.
 - Model checkpoints are not committed to Git, but core weights are published as assets of the
-  public [v0.1.0 Release](https://github.com/webots0/safesplit/releases/tag/v0.1.0); see
-  `weights/README.md` and `scripts/download_weights.py`.
+  same public Release; see `weights/README.md` and `scripts/download_weights.py`.
 - Training caches/feature arrays `*.npy` / `*.pt` — regenerate via training scripts.
 - Generated screenshots `test/shots/`, local logs, `__pycache__`, temporary patch scripts.
 - Real-robot hardware code or private credentials (none present in the source tree).
