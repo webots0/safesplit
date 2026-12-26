@@ -27,8 +27,16 @@
 - 网页测试台（`model-test.html`）支持手动态布局、初始状态、自定义路径阻挡障碍物、闭环执行与指标评估；
 - 训练/评估/测试脚本和实验结果模板均已整理，方便复现与二次开发。
 
-> 数据和模型权重不随源码仓库分发（体积与隐私/授权原因）。源码、配置、采集脚本、训练脚本和
-> 基准结果 JSON 已准备好；按 `docs/datasets.md` 与 `docs/checkpoints.md` 在本机补齐资产即可运行完整版本。
+> **开源与上传状态**
+>
+> - **源码**：已以 MIT 协议开源并上传到公开 GitHub 仓库
+>   [webots0/safesplit](https://github.com/webots0/safesplit)。
+> - **模型权重**：**已开源并上传**到公开 Release
+>   [v0.1.0](https://github.com/webots0/safesplit/releases/tag/v0.1.0)（MIT，7 个核心权重约
+>   246 MiB），可用 `python scripts/download_weights.py --set v10` 下载并校验 SHA256；
+>   详细清单见 `weights/README.md` 和 `weights/manifest.json`。
+> - **数据集**：**尚未上传**到 GitHub（完整图像数据集为数 GB，可按 `docs/datasets.md` 使用
+>   `tools/` 在本地生成）。仅下载权重而没有 `dataset_*` 目录时，测试网页的版本列表为空。
 
 ### 与普通 VLA 的效果对比（本项目实测）
 
@@ -255,10 +263,17 @@ placing** with a 4-DOF arm and a parallel gripper, positioned as a safer and mor
 - Training, evaluation and test scripts plus result templates for reproduction and further
   development.
 
-> Datasets and model weights are not distributed with the source repository (size and
-> privacy/licensing reasons). Source code, configs, capture/training scripts and benchmark JSON
-> reports are included; place local assets according to `docs/datasets.md` and
-> `docs/checkpoints.md` to run the full version.
+> **Open-source & upload status**
+>
+> - **Source code**: open-sourced under MIT and published publicly at
+>   [webots0/safesplit](https://github.com/webots0/safesplit).
+> - **Model weights**: **open-sourced and uploaded** as public assets of Release
+>   [v0.1.0](https://github.com/webots0/safesplit/releases/tag/v0.1.0) (MIT; 7 core checkpoints,
+>   ~246 MiB). Download and verify with `python scripts/download_weights.py --set v10`; see
+>   `weights/README.md` and `weights/manifest.json`.
+> - **Datasets**: **not uploaded yet**. Full image datasets are multi-GB and can be reproduced
+>   locally with `tools/` as described in `docs/datasets.md`. With weights alone and no `dataset_*`
+>   directory, the testbench version list stays empty.
 
 ### Comparison with a Standard VLA (Measured in This Project)
 
