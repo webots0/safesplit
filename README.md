@@ -558,10 +558,12 @@ python server/infer_server.py --port 7860
 
 Open <http://127.0.0.1:7860/model-test.html>.
 
-> **Source-only checkout behavior:** datasets and weights are not tracked by Git. The server
-> loads every version whose dataset directory and checkpoint exist under the project root and
-> skips missing versions. Without local assets the UI still opens, but the version list is empty
-> until you add data/checkpoints or train a model. See `docs/datasets.md` and
+> **Source-only checkout behavior:** datasets are not tracked by Git. Core model weights are
+> published as public [GitHub Release v0.1.0](https://github.com/webots0/safesplit/releases/tag/v0.1.0)
+> assets and can be placed with `python scripts/download_weights.py --set v10` (or `full1000`,
+> `vla`, `all`). The server still loads a version only when its dataset directory exists under the
+> project root and skips missing versions, so without local datasets the UI opens with an empty
+> version list until you add/generate data. See `weights/README.md`, `docs/datasets.md` and
 > `docs/checkpoints.md`.
 
 ### 4. Run a quick test (after assets are installed)
@@ -586,12 +588,25 @@ specified by `OUT_FILE` or the default under `test/`.
 
 ## Data and model setup
 
-The full project uses browser-captured image datasets and PyTorch checkpoints. They are excluded
-from Git because:
+The full project uses browser-captured image datasets and PyTorch checkpoints. Datasets are
+excluded from Git because 500–1000 episodes of 128×128 PNG frames are several GB, and users may
+want to generate their own scenes/objects/instructions. Core model weights are not committed to
+Git either, but are published as public assets of the
+[v0.1.0 Release](https://github.com/webots0/safesplit/releases/tag/v0.1.0).
 
-- 500–1000 episodes of 128×128 PNG frames are several GB;
-- model checkpoints are tens of MB each and may have separate distribution terms;
-- users may want to generate their own scenes/objects/instructions.
+### Download model weights
+
+```bash
+python scripts/download_weights.py --list
+python scripts/download_weights.py --set v10       # latest SafeSplit model (default)
+python scripts/download_weights.py --set full1000  # full1000 model
+python scripts/download_weights.py --set vla       # unified VLA comparison model
+python scripts/download_weights.py --set all
+```
+
+Assets, target paths and SHA256 checksums are documented in
+[`weights/README.md`](weights/README.md) and [`weights/manifest.json`](weights/manifest.json).
+Dataset directories are still needed for `server/infer_server.py` to enable a version.
 
 ### Generate a dataset
 

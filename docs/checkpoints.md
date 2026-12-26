@@ -1,8 +1,23 @@
 # Checkpoints and Model Registry
 
-Model weights (`*.pt`) are not included in this repository. `server/infer_server.py` scans the
-version registry in the source and loads any version whose dataset directory and checkpoint files
-exist at the expected relative paths; missing versions are skipped with a log line.
+Model weights are **not committed directly to Git**, but the core public checkpoints are available
+as assets of the [SafeSplit v0.1.0 Release](https://github.com/webots0/safesplit/releases/tag/v0.1.0)
+(MIT License). See [`../weights/README.md`](../weights/README.md) and
+[`../weights/manifest.json`](../weights/manifest.json) for asset names, target paths and SHA256
+checksums. Download and place them with:
+
+```bash
+python scripts/download_weights.py --set v10       # latest SafeSplit model
+python scripts/download_weights.py --set full1000  # full1000 model
+python scripts/download_weights.py --set vla       # unified VLA comparison model
+python scripts/download_weights.py --set all
+```
+
+Each asset is placed at the exact path expected by `server/infer_server.py` and verified by
+SHA256. `server/infer_server.py` scans the version registry in the source and loads any version
+whose dataset directory and checkpoint files exist at the expected relative paths; missing versions
+are skipped with a log line. Datasets are still not included in Git — see
+[`datasets.md`](datasets.md).
 
 ## Selected versions and expected paths
 

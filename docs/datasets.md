@@ -2,7 +2,9 @@
 
 Full image datasets are **not committed** to this repository. They are generated locally by the
 provided capture tools and are ignored by `.gitignore`. Metadata examples and dataset cards are
-included under `docs/datasets/` for schema reference.
+included under `docs/datasets/` for schema reference. Core model weights are separately available
+from the public [v0.1.0 Release](https://github.com/webots0/safesplit/releases/tag/v0.1.0); see
+[`../weights/README.md`](../weights/README.md).
 
 ## Version summary
 

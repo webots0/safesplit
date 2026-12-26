@@ -1,0 +1,64 @@
+{
+  "project": "SafeSplit",
+  "release": "v0.1.0",
+  "base_url": "https://github.com/webots0/safesplit/releases/download/v0.1.0/",
+  "license": "MIT",
+  "weights": [
+    {
+      "name": "safesplit-v10-model1-two-box-best.pt",
+      "version": "v8_pure_base_v10",
+      "role": "model1",
+      "target": "training_v8_pure_base_v10/outputs/model1_2box_v10/best.pt",
+      "size_bytes": 83848998,
+      "sha256": "79f484ca328f077853ce00710acc67ee4afa2eb19590cd5f3dc2b0de40fbdf29"
+    },
+    {
+      "name": "safesplit-v10-model2-pure-base-best.pt",
+      "version": "v8_pure_base_v10",
+      "role": "model2",
+      "target": "training_v8_pure_base_v10/outputs/model2_pure_base_v10/best_pred.pt",
+      "size_bytes": 7225100,
+      "sha256": "907a0d27eab9ce01500e453930aecb356f70e563cc687031df72749d1b21527f"
+    },
+    {
+      "name": "safesplit-v10-model2-base-best.pt",
+      "version": "v8_pure_base_v10",
+      "role": "model2_base",
+      "target": "training_v8_pure_base_v10/outputs/model2_base_v10/best_pred.pt",
+      "size_bytes": 19785082,
+      "sha256": "24930cc6b184d1f55baf005221aa136a03665d9effcd3dd88da451ab364c0d59"
+    },
+    {
+      "name": "safesplit-v10-model2-transport-best.pt",
+      "version": "v8_pure_base_v10",
+      "role": "model2_transport",
+      "target": "training_v8_pure_base_v10/outputs/model2_transport_v10/best_pred.pt",
+      "size_bytes": 6903644,
+      "sha256": "8965b816d8b5bc0e6e8047f1c12c8fb619ca6e315eef59c467af6e83603d26e4"
+    },
+    {
+      "name": "safesplit-full1000-model1-two-box-best.pt",
+      "version": "v8_pure_base_full1000",
+      "role": "model1",
+      "target": "training_v8_pure_base_full1000/outputs/model1_2box_rest500/best.pt",
+      "size_bytes": 83848934,
+      "sha256": "1ae50a677387a02a49265a6f913810a12777b84311c6f8cba57e5c2ae928624a"
+    },
+    {
+      "name": "safesplit-full1000-model2-pure-base-best.pt",
+      "version": "v8_pure_base_full1000",
+      "role": "model2",
+      "target": "training_v8_pure_base_full1000/outputs/model2_pure_base_full1000/best_pred.pt",
+      "size_bytes": 7225100,
+      "sha256": "ccc93a06a252297a578ad6dad078b0fb4f5c295e6e15bd10b508e7ac849c7b7c"
+    },
+    {
+      "name": "vla-sensor-nohist-20ep-rest500-best.pt",
+      "version": "v8_vla_sensor_nohist_20ep_rest500",
+      "role": "unified_vla",
+      "target": "training_v8_vla_sensor_nohist_20ep_rest500/outputs/model_vla_sensor_nohist_20ep_rest500/best_pred.pt",
+      "size_bytes": 49324632,
+      "sha256": "dc6f7d9f82322c89d9cae6a12326156dde987c4a6d2837059f774d2b03ae629f"
+    }
+  ]
+}
